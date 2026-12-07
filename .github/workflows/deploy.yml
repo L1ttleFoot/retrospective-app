@@ -7,15 +7,12 @@ on:
 
 jobs:
   run-tests:
-    uses: ./.github/workflows/unit-tests.yml 
-    secrets: inherit
+    uses: ./.github/workflows/ci.yml
   deploy:
     runs-on: self-hosted
     needs: run-tests
     if: needs.run-tests.result == 'success'
     steps:
-      - name: Проверяем статус
-        run: echo "Тесты завершились со статусом ${{ needs.run-tests.outputs.test_result }}"
       - name: Pull and Restart Docker Containers
         run: |
           cd /home/pi/projects/retrospective/retrospective-app 
@@ -24,13 +21,13 @@ jobs:
           
           cd ..
 
-          make up
+          make up-front
 
           docker image prune -f
 
-      - name: Deploy notify 
-        if: always()
-        uses: appleboy/telegram-action@master
+      - name: Deploy notify
+        if: ${{ !cancelled() }}
+        uses: appleboy/telegram-action@v1.1.2
         with:
           to: ${{ secrets.TELEGRAM_CHAT_ID }}
           token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
