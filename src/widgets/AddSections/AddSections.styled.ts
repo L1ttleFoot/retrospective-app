@@ -1,5 +1,13 @@
 import styled from 'styled-components';
 
+export const AddSectionsModel = styled.div`
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+
 export const AddSections = styled.div`
     display: flex;
     flex-direction: column;
@@ -9,7 +17,7 @@ export const AddSections = styled.div`
     padding: 12px 24px;
     width: 500px;
     
-    height: 650px; 
+    height: 755px; 
     max-height: 800px;
 
     animation: slideUp .3s cubic-bezier(0.00,0.00,0.20,1.00) forwards;

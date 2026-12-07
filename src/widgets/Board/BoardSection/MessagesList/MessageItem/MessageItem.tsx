@@ -1,8 +1,8 @@
 import {GripVertical} from 'lucide-react';
 import {useState} from 'react';
 
+import {Board} from '@/src/widgets/Board/Board.types';
 import {useAuth} from '@/store/useAuth';
-import {Board} from '@/store/useBoards';
 import {DraggableChildrenProps} from '@/ui/DND/Draggable/DraggableOnDrag';
 import {IconButton} from '@/ui/IconButton';
 import {can} from '@/utils/can';

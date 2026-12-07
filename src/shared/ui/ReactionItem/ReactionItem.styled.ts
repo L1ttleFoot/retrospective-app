@@ -7,8 +7,6 @@ export const ReactionItem = styled.span`
   border-radius: 5px;
 
   &:hover {
-    background-color: ${({theme}) => (theme.currentTheme === 'light' ? '#d6dfe9' : '#666666')};
+    background-color: ${({theme}) => theme.hoverBackground};
   }
-
-
 `;

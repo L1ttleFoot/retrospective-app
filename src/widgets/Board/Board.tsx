@@ -1,26 +1,27 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
+import {EditIcon, FileText} from 'lucide-react';
 
 import {useAuth} from '@/store/useAuth';
-import {useBoards} from '@/store/useBoards';
 import {DropContext} from '@/ui/DND/DropContext';
 import {ErrorState} from '@/ui/ErrorState';
+import {IconButton} from '@/ui/IconButton';
 
 import {AddSectionsModal} from '../AddSections';
 import * as style from './Board.css';
-import * as Styled from './Board.styled';
 import {BoardSection} from './BoardSection';
 import {updateMessage} from './BoardSection/api';
 import {Message} from './BoardSection/BoardSection.types';
 import {sortMessages} from './BoardSection/sortMessages';
 import {useBoardData} from './useBoardData';
 import {useBoardEvents} from './useBoardEvents';
+import {useBoardId} from './useBoardId';
 
 export const Board = () => {
-	const {sectionsData, isFetching, error} = useBoardData();
+	const {sectionsData, isLoading, error} = useBoardData();
 
 	const {isAuth} = useAuth();
 
-	const {currentBoardId} = useBoards();
+	const currentBoardId = useBoardId();
 
 	useBoardEvents(currentBoardId);
 
@@ -68,9 +69,9 @@ export const Board = () => {
 				context.previousTargetData ?? {messages: []},
 			);
 		},
-		onSuccess: (_, varibles) => {
-			queryClient.invalidateQueries({queryKey: ['messages', varibles.sourceSectionId]});
-			queryClient.invalidateQueries({queryKey: ['messages', varibles.dto.sectionId]});
+		onSuccess: (_, variables) => {
+			queryClient.invalidateQueries({queryKey: ['messages', variables.sourceSectionId]});
+			queryClient.invalidateQueries({queryKey: ['messages', variables.dto.sectionId]});
 		},
 	});
 
@@ -80,28 +81,45 @@ export const Board = () => {
 		mutate({messageId, dto: {sectionId: targetSectionId}, sourceSectionId});
 	};
 
-	if (!isAuth && !currentBoardId) {
-		return <Styled.EmptyBoard>Для продолжения авторизуйтесь</Styled.EmptyBoard>;
-	}
-
-	if (isAuth && !currentBoardId) {
-		return <Styled.EmptyBoard>Выберите обсуждение из списка или создайте новое</Styled.EmptyBoard>;
+	if (!currentBoardId) {
+		return (
+			<div className={style.emptyBoard}>
+				{isAuth
+					? 'Выберите обсуждение из списка или создайте новое'
+					: 'Для продолжения авторизуйтесь'}
+			</div>
+		);
 	}
 
 	if (error) return <ErrorState error={error} />;
 
-	if (isAuth && !sectionsData.sections.length && !isFetching) {
+	const sections = sectionsData?.sections ?? [];
+
+	if (!sections.length && !isLoading) {
 		return (
-			<Styled.EmptyBoard>
-				<AddSectionsModal />
-			</Styled.EmptyBoard>
+			<div className={style.emptyBoard}>
+				<div className={style.boardTitle}>{sectionsData?.boardTitle}</div>
+				{isAuth && <AddSectionsModal />}
+			</div>
 		);
 	}
 
 	return (
 		<DropContext.Provider value={handleDrop}>
 			<div className={style.board}>
-				<div className={style.title}>{sectionsData.boardTitle}</div>
+				<div className={style.boardBar}>
+					<div className={style.boardTitle}>{sectionsData.boardTitle}</div>
+					{isAuth && (
+						<div className={style.boardControls}>
+							<IconButton size="small" aria-label="Редактировать">
+								<EditIcon />
+							</IconButton>
+							<IconButton size="small" aria-label="Документ">
+								<FileText />
+							</IconButton>
+						</div>
+					)}
+				</div>
 				<div className={style.sections}>
 					{sectionsData.sections.map((section) => (
 						<BoardSection key={section.id} {...section} />

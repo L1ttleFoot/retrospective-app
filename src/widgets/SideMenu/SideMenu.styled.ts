@@ -18,6 +18,4 @@ export const Selector = styled.div<{$open: boolean}>`
   
   border: 1px solid ${({theme}) => (theme.currentTheme === 'light' ? 'transparent' : '#ffffff14')};
   z-index: 100;
-
- 
 `;

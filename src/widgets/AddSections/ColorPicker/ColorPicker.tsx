@@ -22,6 +22,11 @@ export const ColorPicker = ({currentColor, setColor, index}: ColorPickerProps) =
 		whileElementsMounted: autoUpdate,
 	});
 
+	const onClickHandler = (index: number, color: string) => {
+		setColor(index, color);
+		handleClose();
+	};
+
 	return (
 		<>
 			<Styled.ColorPicker onClick={toggleOpen} ref={refs.setReference} color={currentColor} />
@@ -37,7 +42,7 @@ export const ColorPicker = ({currentColor, setColor, index}: ColorPickerProps) =
 								key={color}
 								color={color}
 								$currentColor={currentColor}
-								onClick={() => setColor(index, color)}
+								onClick={() => onClickHandler(index, color)}
 							/>
 						))}
 					</Styled.Colors>

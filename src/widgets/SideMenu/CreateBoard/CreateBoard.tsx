@@ -3,7 +3,6 @@ import {ChangeEvent, useState} from 'react';
 import {createSearchParams, useNavigate} from 'react-router-dom';
 
 import {useAuth} from '@/store/useAuth';
-import {useBoards} from '@/store/useBoards';
 import {Box} from '@/ui/Box';
 import {Button} from '@/ui/Button';
 import {Input} from '@/ui/Input';
@@ -14,7 +13,6 @@ import {createBoard} from '../api';
 export const CreateBoard = () => {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
-	const {setCurrentBoardId} = useBoards();
 	const {userData} = useAuth();
 
 	const [title, setTitle] = useState('');
@@ -23,7 +21,9 @@ export const CreateBoard = () => {
 	const {mutate: mutateBoards} = useMutation({
 		mutationFn: createBoard,
 		onSuccess: ({id}) => {
-			setCurrentBoardId(id);
+			if (id) {
+				navigate({pathname: '/', search: createSearchParams({id}).toString()});
+			}
 			navigate({pathname: '/', search: createSearchParams({id: id ?? ''}).toString()});
 			setTitle('');
 			queryClient.invalidateQueries({queryKey: ['boards']});

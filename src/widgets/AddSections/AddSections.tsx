@@ -1,20 +1,20 @@
 import {FormProvider, useForm} from 'react-hook-form';
 import {v4} from 'uuid';
 
-import {useBoards} from '@/store/useBoards';
 import {Divider} from '@/ui/Divider';
 import {Header} from '@/ui/Header/Header';
 
+import {useBoardId} from '../Board/useBoardId';
 import * as Styled from './AddSections.styled';
 import {colorsList} from './ColorPicker/ColorPicker.consts';
 import {CreateSections} from './CreateSections';
 import {SectionsForm} from './CreateSections/CreateSections';
-import {SectionsTemplates} from './SectionsTemplates';
+import {TemplatesList} from './SectionsTemplates/TemplatesList/TemplatesList';
 
 type AddSectionsProps = {handleClose: () => void};
 
 export const AddSections = ({handleClose}: AddSectionsProps) => {
-	const currentBoardId = useBoards((state) => state.currentBoardId);
+	const currentBoardId = useBoardId();
 
 	const methods = useForm<SectionsForm>({
 		mode: 'onSubmit',
@@ -27,22 +27,14 @@ export const AddSections = ({handleClose}: AddSectionsProps) => {
 	});
 
 	return (
-		<div style={{display: 'flex', gap: 10}}>
-			<FormProvider {...methods}>
-				<Styled.AddSections>
-					<Header title="Создание секций" subtitle="Настройка структуры доски" />
-					{/* <Divider />
-				<SectionsTemplates /> */}
-					<Divider />
-					<CreateSections handleClose={handleClose} />
-				</Styled.AddSections>
-			</FormProvider>
-
-			<FormProvider {...methods}>
-				<Styled.AddSections>
-					<SectionsTemplates />
-				</Styled.AddSections>
-			</FormProvider>
-		</div>
+		<FormProvider {...methods}>
+			<Styled.AddSections>
+				<Header title="Создание секций" subtitle="Настройка структуры доски" />
+				<Divider />
+				<TemplatesList />
+				<Divider />
+				<CreateSections handleClose={handleClose} />
+			</Styled.AddSections>
+		</FormProvider>
 	);
 };

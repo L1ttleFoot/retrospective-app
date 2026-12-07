@@ -1,10 +1,9 @@
 import {act, fireEvent, screen, waitFor, within} from '@testing-library/react';
 import {HttpResponse, http} from 'msw';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {server} from '@/src/mocks/node';
 import {useAuth} from '@/store/useAuth';
-import {useBoards} from '@/store/useBoards';
 import {DropContext} from '@/ui/DND/DropContext';
 import {render} from '@/utils/testUtils';
 
@@ -53,6 +52,8 @@ describe('перенос карточки между секциями (инте�
 			),
 		);
 	});
+
+	afterEach(() => window.history.replaceState(null, '', '/'));
 
 	it('отпускание над другой секцией вызывает onDrop с id целевой секции', async () => {
 		const onDrop = vi.fn();
@@ -105,7 +106,7 @@ describe('перенос карточки между секциями (инте�
 				return HttpResponse.json({});
 			}),
 		);
-		useBoards.setState({currentBoardId: 'b1'});
+		window.history.replaceState(null, '', '/?id=b1');
 
 		render(<Board />);
 
@@ -120,7 +121,6 @@ describe('перенос карточки между секциями (инте�
 		});
 
 		await waitFor(() => expect(patches).toEqual([{id: 'm1', body: {sectionId: 's2'}}]));
-		useBoards.setState({currentBoardId: undefined});
 	});
 
 	it('показывает ошибку, если не удалось загрузить секции доски', async () => {
@@ -136,14 +136,13 @@ describe('перенос карточки между секциями (инте�
 				HttpResponse.json({message: 'failed'}, {status: 500}),
 			),
 		);
-		useBoards.setState({currentBoardId: 'b1'});
+		window.history.replaceState(null, '', '/?id=b1');
 
 		render(<Board />);
 
 		expect(await screen.findByRole('alert')).toHaveTextContent(
 			'Ошибка на стороне сервера. Попробуйте позже',
 		);
-		useBoards.setState({currentBoardId: undefined});
 	});
 
 	it('возвращает карточку в исходную секцию при ошибке PATCH', async () => {
@@ -170,7 +169,7 @@ describe('перенос карточки между секциями (инте�
 				return HttpResponse.json({message: 'failed'}, {status: 500});
 			}),
 		);
-		useBoards.setState({currentBoardId: 'b1'});
+		window.history.replaceState(null, '', '/?id=b1');
 
 		render(<Board />);
 
@@ -191,6 +190,5 @@ describe('перенос карточки между секциями (инте�
 			expect(within(source).getByText('text-m1')).toBeInTheDocument();
 			expect(within(target).queryByText('text-m1')).not.toBeInTheDocument();
 		});
-		useBoards.setState({currentBoardId: undefined});
 	});
 });

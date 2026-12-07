@@ -22,6 +22,7 @@ export const buttonRecipe = recipe({
 		position: 'relative',
 		cursor: 'pointer',
 		transition: 'background-color 0.3s ease-in-out, transform 0.1s ease-in-out',
+		userSelect: 'none',
 
 		':disabled': {backgroundColor: themeVars.disabled, color: '#c0c9d8', cursor: 'default'},
 

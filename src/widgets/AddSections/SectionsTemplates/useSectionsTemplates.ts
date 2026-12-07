@@ -9,5 +9,5 @@ export const useSectionsTemplatesData = () => {
 		initialData: {templates: []},
 	});
 
-	return {templatesData, isFetching};
+	return {templatesData: templatesData, isFetching};
 };

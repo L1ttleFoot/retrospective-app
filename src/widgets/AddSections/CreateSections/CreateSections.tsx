@@ -4,7 +4,6 @@ import {useEffect} from 'react';
 import {useFieldArray, useFormContext, useWatch} from 'react-hook-form';
 import {v4} from 'uuid';
 
-import {useBoards} from '@/store/useBoards';
 import {useTemplates} from '@/store/useTemplates';
 import {Button} from '@/ui/Button';
 import {Divider} from '@/ui/Divider';
@@ -13,8 +12,10 @@ import {IconButton} from '@/ui/IconButton';
 import {Input} from '@/ui/Input';
 
 import {Section} from '../../Board/BoardSection/BoardSection.types';
-import {createSections} from '../api';
+import {useBoardId} from '../../Board/useBoardId';
+import {createSections, createSectionsResponse} from '../api';
 import {ColorPicker} from '../ColorPicker';
+import {CreateTemplate} from '../SectionsTemplates/CreateTemplate';
 import {useSectionsTemplatesData} from '../SectionsTemplates/useSectionsTemplates';
 import * as Styled from './CreateSections.styled';
 
@@ -24,7 +25,7 @@ export type SectionsForm = {sections: Section[]};
 
 export const CreateSections = ({handleClose}: CreateSectionsProps) => {
 	const queryClient = useQueryClient();
-	const {currentBoardId} = useBoards();
+	const currentBoardId = useBoardId();
 	const {templatesData} = useSectionsTemplatesData();
 	const selectedTemplate = useTemplates((state) => state.selectedTemplate);
 
@@ -58,11 +59,22 @@ export const CreateSections = ({handleClose}: CreateSectionsProps) => {
 
 	const {mutate} = useMutation({
 		mutationFn: createSections,
-		onMutate: (variables) => {
-			queryClient.setQueryData(['sections', currentBoardId], () => ({
-				boardTitle: '',
+		onMutate: async (variables) => {
+			await queryClient.cancelQueries({queryKey: ['sections', currentBoardId]});
+
+			const previousData = queryClient.getQueryData(['sections', currentBoardId]);
+
+			queryClient.setQueryData(['sections', currentBoardId], (old: createSectionsResponse) => ({
+				boardTitle: old.boardTitle ?? '',
 				sections: variables.sections,
 			}));
+
+			return {previousData};
+		},
+		onError: (_err, _variables, context) => {
+			if (context?.previousData) {
+				queryClient.setQueryData(['sections', currentBoardId], context.previousData);
+			}
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({queryKey: ['sections', currentBoardId]});
@@ -126,16 +138,16 @@ export const CreateSections = ({handleClose}: CreateSectionsProps) => {
 
 			<Divider />
 
-			<Styled.ControlButtons>
-				{/* <Button type="button" onClick={onAdd}>
-					Добавить поле
-				</Button> */}
+			<CreateTemplate />
 
-				<Button variant="outline" onClick={handleClose}>
+			<Divider />
+
+			<Styled.ControlButtons>
+				<Button variant="outline" type="button" onClick={handleClose}>
 					Отмена
 				</Button>
 
-				<Button type="submit">Создать поля</Button>
+				<Button type="submit">Создать секции</Button>
 			</Styled.ControlButtons>
 		</Styled.TemplateForm>
 	);

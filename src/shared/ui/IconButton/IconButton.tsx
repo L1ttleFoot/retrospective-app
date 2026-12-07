@@ -17,6 +17,7 @@ export const IconButton = ({
 	withTheme = false,
 	color,
 	ref,
+	type = 'button',
 	...props
 }: IconButtonType) => {
 	return (

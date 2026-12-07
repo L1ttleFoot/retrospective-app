@@ -2,7 +2,7 @@ import {CSSProperties, ReactElement, useEffect, useRef, useState} from 'react';
 
 export type DraggableChildrenProps = {
 	'data-drag-id': string;
-	ref?: React.RefObject<HTMLDivElement>;
+	ref?: React.Ref<HTMLDivElement>;
 	onMouseDown: (event: React.MouseEvent<HTMLDivElement>) => void;
 	style?: CSSProperties;
 };

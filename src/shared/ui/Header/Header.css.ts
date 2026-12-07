@@ -1,7 +1,7 @@
 import {globalStyle, style} from '@vanilla-extract/css';
 import {RecipeVariants, recipe} from '@vanilla-extract/recipes';
 
-export const header = style({width: '100%'});
+export const header = style({width: '100%', minWidth: 0});
 
 export const mainTitle = recipe({
 	variants: {level: {1: {fontSize: '24px'}, 2: {fontSize: '16px'}}},
@@ -14,17 +14,16 @@ export const subTitle = style({
 	fontSize: '14px',
 	color: '#97989a',
 	display: 'flex',
+	flexWrap: 'wrap',
 	gap: '12px',
 	width: '100%',
-	whiteSpace: 'nowrap',
-	overflow: 'hidden',
-	textOverflow: 'ellipsis',
+	minWidth: 0,
 });
 
 globalStyle(`${subTitle} > *`, {
 	color: 'inherit',
 	fontSize: 'inherit',
-	flexShrink: 0,
+	minWidth: 0,
 	display: 'inline-flex',
 	alignItems: 'center',
 	gap: '4px',

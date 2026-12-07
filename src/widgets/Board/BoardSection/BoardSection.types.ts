@@ -1,4 +1,4 @@
-import {Board} from '@/store/useBoards';
+import {Board} from '@/src/widgets/Board/Board.types';
 
 export type Section = {id: string; title: string; color: string; boardId: string};
 
