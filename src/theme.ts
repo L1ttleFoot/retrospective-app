@@ -10,10 +10,14 @@ export const darkPalette = {
 	backgroundFourth: '#424242',
 	backgroundFifth: '#525252',
 
-	color: '#EbEbEb ',
+	hoverBackground: '#525252',
+	hoverAccentBackground: 'rgba(98, 250, 179, 0.14)',
+
+	color: '#d1d1d1',
 	colorSecond: '#a5a5a5',
 
 	borderColor: '#ffffff14',
+	hoverBorderColor: 'rgba(255, 255, 255, 0.24)',
 
 	disabled: '#3a3a3a',
 
@@ -27,10 +31,14 @@ export const lightPalette = {
 	backgroundFourth: 'rgb(255, 255, 255)',
 	backgroundFifth: 'rgb(255, 255, 255)',
 
-	color: '#000',
+	hoverBackground: '#f1f4f9',
+	hoverAccentBackground: 'rgba(82, 183, 136, 0.14)',
+
+	color: '#414141',
 	colorSecond: 'rgba(0, 0, 0, 0.6)',
 
 	borderColor: '#ebebeb',
+	hoverBorderColor: '#c8d0db',
 
 	disabled: '#f5f5f7',
 

@@ -24,7 +24,7 @@ export const Settings = () => {
 
 	return (
 		<>
-			<IconButton onClick={toggleOpen} size="small" ref={refs.setReference}>
+			<IconButton onClick={toggleOpen} size="small" ref={refs.setReference} aria-label="settings">
 				<SettingsIcon />
 			</IconButton>
 
@@ -35,7 +35,11 @@ export const Settings = () => {
 							ref={refs.setFloating}
 							style={{position: strategy, top: y ?? 0, left: x ?? 0}}
 						>
-							<ToggleButton value={currentTheme === 'dark'} onToggle={toggleTheme}></ToggleButton>
+							<ToggleButton
+								value={currentTheme === 'dark'}
+								onToggle={toggleTheme}
+								aria-label="theme"
+							></ToggleButton>
 						</Styled.Modal>
 					</Backdrop>
 				</Portal>

@@ -25,17 +25,10 @@ export const ReactionsPicker = ({
 	enabledReactions,
 	reactions,
 }: ReactionPickerProps) => {
-	const activeReactions = reactions.reduce<string[]>((acc, curr) => {
-		if (curr.isSelected) {
-			acc.push(curr.name);
-		}
-
-		return acc;
-	}, []);
-
 	const {open, toggleOpen, handleClose} = useModal();
 
 	const {refs, strategy, x, y} = useFloating({
+		open,
 		placement: 'bottom',
 		middleware: [offset({mainAxis: 15, crossAxis: 35}), flip({padding: 10}), shift({padding: 10})],
 		whileElementsMounted: autoUpdate,
@@ -43,7 +36,9 @@ export const ReactionsPicker = ({
 
 	const {mutate} = useMessageReactions(messageId, sectionId);
 
-	const handleSelectReaction = (reaction: Reaction, isSelected: boolean) => {
+	const handleSelectReaction = (reaction: Reaction) => {
+		const isSelected = reactions.some((r) => r.name === reaction.name && r.isSelected);
+
 		mutate({reaction, isSelected});
 		handleClose();
 	};
@@ -65,9 +60,7 @@ export const ReactionsPicker = ({
 								<ReactionItem
 									key={reaction.name}
 									reaction={reaction.char}
-									onClick={() =>
-										handleSelectReaction(reaction, activeReactions.includes(reaction.name))
-									}
+									onClick={() => handleSelectReaction(reaction)}
 								/>
 							))}
 						</Styled.Reactions>

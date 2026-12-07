@@ -4,7 +4,8 @@ import {ClipboardCheck, Copy, X} from 'lucide-react';
 import {useNavigate} from 'react-router-dom';
 
 import {useCopy} from '@/hooks/useCopy';
-import {Board, useBoards} from '@/store/useBoards';
+import {Board} from '@/src/widgets/Board/Board.types';
+import {useBoardId} from '@/src/widgets/Board/useBoardId';
 import {IconButton} from '@/ui/IconButton';
 import {Spacer} from '@/ui/Spacer';
 import {formatDate} from '@/utils/dateUtils';
@@ -21,7 +22,7 @@ export const BoardsItem = (props: BoardItem) => {
 
 	const navigate = useNavigate();
 
-	const {currentBoardId, setCurrentBoardId} = useBoards();
+	const currentBoardId = useBoardId();
 
 	const {copy, copied} = useCopy();
 
@@ -54,7 +55,6 @@ export const BoardsItem = (props: BoardItem) => {
 		mutate(item.id);
 
 		if (currentBoardId === item.id) {
-			setCurrentBoardId(undefined);
 			navigate({pathname: '/'});
 		}
 	};
@@ -63,7 +63,7 @@ export const BoardsItem = (props: BoardItem) => {
 		<Styled.BoardsItem style={style} onClick={setCurrent} $isCurrent={item.id === currentBoardId}>
 			<Styled.Info>
 				<Styled.Label>{item.title}</Styled.Label>
-				<Styled.Date>{formatDate(item.createdAt)}</Styled.Date>
+				<Styled.CreatedDate>{formatDate(item.createdAt)}</Styled.CreatedDate>
 			</Styled.Info>
 			<Spacer />
 			<IconButton size="verySmall" onClick={() => copy(window.location.href)} withTheme={true}>

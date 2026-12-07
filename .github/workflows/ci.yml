@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -47,5 +47,4 @@ jobs:
             Статус: ${{ job.status == 'success' && '✅ Успешно' || '❌ Ошибка' }}
             Ветка: ${{ github.head_ref || github.ref_name }}
             Автор: ${{ github.actor }}
-            Посмотреть: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
-
+            Посмотреть: https://github.com/{{ github.repository }}/actions/runs/${{ github.run_id }}

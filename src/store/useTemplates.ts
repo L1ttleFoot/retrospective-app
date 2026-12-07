@@ -1,17 +1,11 @@
 import {create} from 'zustand';
 
-import {Section} from '../widgets/Board/BoardSection/BoardSection.types';
-
 type TemplatsStor = {
-	selectedTemplate: string | undefined;
-	setSelectedTemplate: (id: string) => void;
-	templateSections: Section[];
-	setTemplateSections: (sections: Section[]) => void;
+	selectedTemplate: string | null | undefined;
+	setSelectedTemplate: (id: string | null) => void;
 };
 
 export const useTemplates = create<TemplatsStor>()((set) => ({
 	selectedTemplate: undefined,
-	templateSections: [],
-	setTemplateSections: (sections) => set(() => ({templateSections: sections})),
 	setSelectedTemplate: (id) => set(() => ({selectedTemplate: id})),
 }));

@@ -3,7 +3,7 @@ import {useRef} from 'react';
 import {Mesh} from 'three';
 
 export const ThreeElement = (props: {position: [number, number, number]; color: string}) => {
-	const meshRef = useRef<Mesh>();
+	const meshRef = useRef<Mesh>(null);
 
 	const cubeState = useRef({direction: 'right'});
 

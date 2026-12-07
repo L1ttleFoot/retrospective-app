@@ -1,8 +1,9 @@
 import {useTransition} from '@react-spring/web';
 import {createSearchParams, useNavigate} from 'react-router-dom';
 
-import {Board, useBoards} from '@/store/useBoards';
+import {Board} from '@/src/widgets/Board/Board.types';
 
+import {useBoardId} from '../../Board/useBoardId';
 import {BoardsItem} from './BoardsItem';
 import * as Styled from './BoardsList.styled';
 import {useBoardData} from './useBoardsData';
@@ -12,12 +13,10 @@ export const BoardsList = () => {
 
 	const navigate = useNavigate();
 
-	const {currentBoardId, setCurrentBoardId} = useBoards();
+	const currentBoardId = useBoardId();
 
 	const setCurrent = (id: string) => {
 		if (currentBoardId === id) return;
-
-		setCurrentBoardId(id.toString());
 
 		navigate({pathname: '/', search: createSearchParams({id: id ?? ''}).toString()});
 	};

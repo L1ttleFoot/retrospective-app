@@ -25,9 +25,8 @@ export const EmptyBoard = styled.div`
   width: 100%;
   height: 100%;
   display: flex;
-  justify-content: space-around;
-  align-items: center;
-  gap: 20px;
+  flex-direction: column; 
+  align-items: center;    
   border-radius: 10px;
   background: ${({theme}) => theme.backgroundSecond};
   box-shadow: ${({theme}) => theme.boxShadow};

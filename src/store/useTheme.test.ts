@@ -1,5 +1,8 @@
 import {beforeEach, describe, expect, it} from 'vitest';
 
+import {darkPalette, lightPalette} from '@/src/theme';
+import {themeVars} from '@/src/theme.css';
+
 import {useTheme} from './useTheme';
 
 const STORAGE_KEY = 'theme-storage';
@@ -70,5 +73,14 @@ describe('useTheme store', () => {
 		await useTheme.persist.rehydrate();
 
 		expect(useTheme.getState().currentTheme).toBe('dark');
+	});
+
+	it('lightPalette, darkPalette и themeVars содержат синхронные hover-токены', () => {
+		for (const key of ['hoverBackground', 'hoverAccentBackground', 'hoverBorderColor'] as const) {
+			expect(lightPalette).toHaveProperty(key);
+			expect(darkPalette).toHaveProperty(key);
+			expect(themeVars).toHaveProperty(key);
+			expect(lightPalette[key]).not.toBe(darkPalette[key]);
+		}
 	});
 });

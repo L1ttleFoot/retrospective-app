@@ -1,9 +1,9 @@
-import {Environment, OrbitControls} from '@react-three/drei';
+//@ts-ignore
+import {OrbitControls} from '@react-three/drei';
 import {Canvas} from '@react-three/fiber';
 
-import {ThreeElement} from './components/Element';
-import * as Styled from './ThreeJS.styled';
 import {Cylinder} from './components/Cylinder';
+import * as Styled from './ThreeJS.styled';
 
 export const ThreeJS = () => {
 	return (

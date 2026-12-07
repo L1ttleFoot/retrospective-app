@@ -24,7 +24,7 @@ export const Info = styled.div`
 
 export const Label = styled.span``;
 
-export const Date = styled.span`
+export const CreatedDate = styled.span`
   font-size: 11px;
   color: ${({theme}) => theme.colorSecond};
 `;

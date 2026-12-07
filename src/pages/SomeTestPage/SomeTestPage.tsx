@@ -7,13 +7,13 @@ export const SomeTestPage = () => {
 
 	const [position2, setPosition2] = useState({x: 450, y: 150});
 
-	const [dragging, setDragging] = useState(null);
+	const [dragging, setDragging] = useState<string | null>(null);
 
 	const [offset, setOffset] = useState({x: 0, y: 0});
 
 	const containerRef = useRef<HTMLDivElement>(null);
 
-	const handleMouseDown = (point) => (e) => {
+	const handleMouseDown = (point: string) => (e: React.MouseEvent<HTMLDivElement>) => {
 		if (containerRef.current) {
 			const rect = containerRef.current.getBoundingClientRect();
 			const x = e.clientX - rect.left;
@@ -26,7 +26,7 @@ export const SomeTestPage = () => {
 		}
 	};
 
-	const handleMouseMove = (e) => {
+	const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
 		//console.log(e);
 
 		if (dragging && containerRef.current) {

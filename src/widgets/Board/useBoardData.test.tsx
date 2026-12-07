@@ -3,29 +3,29 @@ import {act, renderHook, waitFor} from '@testing-library/react';
 import type {AxiosError} from 'axios';
 import {HttpResponse, http} from 'msw';
 import type {ReactNode} from 'react';
+import {BrowserRouter} from 'react-router-dom';
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 
 import {server} from '@/src/mocks/node';
-import {useBoards} from '@/store/useBoards';
 
 import {useBoardData} from './useBoardData';
+
+const setBoardId = (id?: string) => window.history.replaceState(null, '', id ? `/?id=${id}` : '/');
 
 const createWrapper = () => {
 	const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
 	const wrapper = ({children}: {children: ReactNode}) => (
-		<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+		<QueryClientProvider client={queryClient}>
+			<BrowserRouter>{children}</BrowserRouter>
+		</QueryClientProvider>
 	);
 
 	return {queryClient, wrapper};
 };
 
-beforeEach(() => {
-	useBoards.setState({currentBoardId: ''});
-});
+beforeEach(() => setBoardId());
 
-afterEach(() => {
-	useBoards.setState({currentBoardId: ''});
-});
+afterEach(() => setBoardId());
 
 describe('useBoardData', () => {
 	it('запрашивает секции текущей доски и возвращает их', async () => {
@@ -39,7 +39,7 @@ describe('useBoardData', () => {
 				});
 			}),
 		);
-		useBoards.setState({currentBoardId: 'b1'});
+		setBoardId('b1');
 		const {queryClient, wrapper} = createWrapper();
 
 		const {result} = renderHook(() => useBoardData(), {wrapper});
@@ -89,7 +89,7 @@ describe('useBoardData', () => {
 				});
 			}),
 		);
-		useBoards.setState({currentBoardId: 'b1'});
+		setBoardId('b1');
 		const {wrapper} = createWrapper();
 		const {result} = renderHook(() => useBoardData(), {wrapper});
 
@@ -101,7 +101,8 @@ describe('useBoardData', () => {
 		);
 
 		act(() => {
-			useBoards.getState().setCurrentBoardId('b2');
+			window.history.pushState(null, '', '/?id=b2');
+			window.dispatchEvent(new PopStateEvent('popstate'));
 		});
 
 		await waitFor(() =>
@@ -120,7 +121,7 @@ describe('useBoardData', () => {
 				HttpResponse.json({message: 'boom'}, {status: 500}),
 			),
 		);
-		useBoards.setState({currentBoardId: 'b1'});
+		setBoardId('b1');
 		const {wrapper} = createWrapper();
 
 		const {result} = renderHook(() => useBoardData(), {wrapper});

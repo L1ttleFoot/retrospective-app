@@ -46,7 +46,12 @@ export const AppBar = () => {
 			<Styled.AppBar aria-label="app-bar">
 				{isAuth && (
 					<>
-						<IconButton size="small" onClick={toggleOpen} color={'#52b788'}>
+						<IconButton
+							size="small"
+							onClick={toggleOpen}
+							color={'#52b788'}
+							aria-label="boards-menu"
+						>
 							<Menu />
 						</IconButton>
 

@@ -1,6 +1,6 @@
 import {BASE_URL} from '@/consts/api';
 import api from '@/src/api/axios';
-import {Board} from '@/store/useBoards';
+import {Board} from '@/src/widgets/Board/Board.types';
 
 type CreateBoardRequest = {title: Board['title']; ownerId: Board['ownerId']};
 
