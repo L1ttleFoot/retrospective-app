@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - master
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Unit tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+      - name: Notify
+        if: >-
+          !cancelled() && github.event_name != 'workflow_call' &&
+          (github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository)
+        uses: appleboy/telegram-action@v1.1.2
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          socks5: ${{ secrets.SOCKS5_PROXY }}
+          message: |
+            CI.
+            Статус: ${{ job.status == 'success' && '✅ Успешно' || '❌ Ошибка' }}
+            Ветка: ${{ github.head_ref || github.ref_name }}
+            Автор: ${{ github.actor }}
+            Посмотреть: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+

@@ -1,6 +1,6 @@
 {
     "compilerOptions": {
-        "types": ["node", "playwright"],
+        "types": ["node"],
         "paths": {
             "@/ui/*": ["./src/shared/ui/*"],
             "@/assets/*": ["./src/assets/*"],
