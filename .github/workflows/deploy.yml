@@ -8,33 +8,35 @@ on:
 jobs:
   run-test-and-build:
     uses: ./.github/workflows/ci.yml
+
   deploy:
     runs-on: self-hosted
-    needs: run-test-and-build
+    needs:  run-test-and-build
     if: needs.run-test-and-build.result == 'success'
     steps:
       - name: Pull and Restart Docker Containers
         run: |
           cd /home/pi/projects/retrospective/retrospective-app 
-          
           git pull
-          
           cd ..
-
           make up-front
-
           docker image prune -f
 
+  notify:
+    runs-on: ubuntu-latest
+    needs: [run-test-and-build, deploy]
+    if: always() && !cancelled()
+    steps:
       - name: Deploy notify
-        if: ${{ !cancelled() }}
         uses: appleboy/telegram-action@v1.1.2
         with:
           to: ${{ secrets.TELEGRAM_CHAT_ID }}
           token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          socks5: ${{secrets.SOCKS5_PROXY}}
+          socks5: ${{ secrets.SOCKS5_PROXY }}
           message: |
             Деплой.
-            Статус деплоя: ${{ job.status == 'success' && '✅ Успешно' || '❌ Ошибка' }}
+            Тесты: ${{ needs.run-test-and-build.result == 'success' && '✅' || '❌' }}
+            Деплой: ${{ needs.deploy.result == 'success' && '✅ Успешно' || (needs.deploy.result == 'skipped' && '⏭️ Пропущен' || '❌ Ошибка') }}
             Репозиторий: ${{ github.repository }}
             Ветка: ${{ github.ref_name }}
             Автор: ${{ github.actor }}
