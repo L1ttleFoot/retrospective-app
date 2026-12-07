@@ -1,0 +1,8 @@
+services:
+  retro-frontend:
+    build: .
+    container_name: frontend
+    ports: 
+      - "3000:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:80/"]

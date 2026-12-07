@@ -6,12 +6,12 @@ on:
       - master
 
 jobs:
-  run-tests:
+  run-test-and-build:
     uses: ./.github/workflows/ci.yml
   deploy:
     runs-on: self-hosted
-    needs: run-tests
-    if: needs.run-tests.result == 'success'
+    needs: run-test-and-build
+    if: needs.run-test-and-build.result == 'success'
     steps:
       - name: Pull and Restart Docker Containers
         run: |
