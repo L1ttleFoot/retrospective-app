@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches-ignore:
+    branches:
       - master
   workflow_call:
 
@@ -15,7 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
+  test-and-build:
+    name: Test & Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
