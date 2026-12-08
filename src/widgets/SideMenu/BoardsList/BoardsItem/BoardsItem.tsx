@@ -1,17 +1,21 @@
+import {flip, offset, useFloating} from '@floating-ui/react-dom';
 import {SpringValue} from '@react-spring/web';
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {ClipboardCheck, Copy, X} from 'lucide-react';
+import {useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 
 import {useCopy} from '@/hooks/useCopy';
 import {Board} from '@/src/widgets/Board/Board.types';
 import {useBoardId} from '@/src/widgets/Board/hooks/useBoardId';
 import {IconButton} from '@/ui/IconButton';
+import {Portal} from '@/ui/Portal';
 import {Spacer} from '@/ui/Spacer';
 import {formatDate} from '@/utils/dateUtils';
 
 import {deleteBoard} from '../../api';
 import * as Styled from './BoardsItem.styled';
+import {getBoardHue, getBoardInitials} from './boardBadge';
 
 type BoardItem = {
 	item: Board;
@@ -30,6 +34,15 @@ export const BoardsItem = (props: BoardItem) => {
 	const currentBoardId = useBoardId();
 
 	const {copy, copied} = useCopy();
+
+	const [hovered, setHovered] = useState(false);
+
+	const {refs, floatingStyles} = useFloating({
+		open: hovered,
+		placement: 'right',
+		strategy: 'fixed',
+		middleware: [offset(8), flip()],
+	});
 
 	const {mutate} = useMutation({
 		mutationFn: deleteBoard,
@@ -66,22 +79,49 @@ export const BoardsItem = (props: BoardItem) => {
 
 	return (
 		<Styled.BoardsItem
+			ref={refs.setReference}
 			style={style}
 			onClick={setCurrent}
+			onMouseEnter={() => collapsed && setHovered(true)}
+			onMouseLeave={() => setHovered(false)}
 			$isCurrent={item.id === currentBoardId}
 			$collapsed={collapsed}
+			$hue={getBoardHue(item.id)}
 		>
-			<Styled.Info>
-				<Styled.Label>{item.title}</Styled.Label>
-				<Styled.CreatedDate>{formatDate(item.createdAt)}</Styled.CreatedDate>
-			</Styled.Info>
-			<Spacer />
-			<IconButton size="verySmall" onClick={() => copy(window.location.href)} withTheme={true}>
-				{copied ? <ClipboardCheck /> : <Copy />}
-			</IconButton>
-			<IconButton size="small" onClick={(e) => handleDelete(e)} withTheme={true}>
-				<X />
-			</IconButton>
+			{collapsed ? (
+				<Styled.Initials>{getBoardInitials(item.title)}</Styled.Initials>
+			) : (
+				<>
+					<Styled.Info>
+						<Styled.Label>{item.title}</Styled.Label>
+						<Styled.CreatedDate>{formatDate(item.createdAt)}</Styled.CreatedDate>
+					</Styled.Info>
+					<Spacer />
+					<IconButton
+						size="verySmall"
+						aria-label="Копировать ссылку"
+						onClick={() => copy(window.location.href)}
+						withTheme={true}
+					>
+						{copied ? <ClipboardCheck /> : <Copy />}
+					</IconButton>
+					<IconButton
+						size="small"
+						aria-label="Удалить доску"
+						onClick={(e) => handleDelete(e)}
+						withTheme={true}
+					>
+						<X />
+					</IconButton>
+				</>
+			)}
+			<Portal>
+				{hovered && collapsed && (
+					<Styled.Tooltip ref={refs.setFloating} style={floatingStyles} role="tooltip">
+						{item.title} • {formatDate(item.createdAt)}
+					</Styled.Tooltip>
+				)}
+			</Portal>
 		</Styled.BoardsItem>
 	);
 };
