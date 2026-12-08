@@ -14,7 +14,7 @@ export const BoardsItem = styled(animated.div)<{
   border-radius: 10px;
   background: ${({$collapsed, $hue = 0, theme}) =>
 		$collapsed
-			? `hsl(${$hue} ${theme.currentTheme === 'dark' ? '30% 30%' : '45% 88%'})`
+			? `hsl(${$hue} ${theme.currentTheme === 'dark' ? '25% 25%' : '45% 88%'})`
 			: theme.backgroundFourth};
   box-shadow: ${({theme}) => theme.boxShadow};
   cursor: pointer;
@@ -52,7 +52,7 @@ export const Tooltip = styled.div`
   border: 1px solid ${({theme}) => theme.borderColor};
   color: ${({theme}) => theme.color};
   font-size: 12px;
-  white-space: nowrap;
+  max-width: 320px;
   box-shadow: ${({theme}) => theme.boxShadow};
   z-index: 200;
   pointer-events: none;

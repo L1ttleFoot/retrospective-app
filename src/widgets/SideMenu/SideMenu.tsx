@@ -24,29 +24,27 @@ export const SideMenu = () => {
 		setCollapsed(false);
 	};
 
+	if (!isAuth) return null;
+
 	return (
 		<div className={style.selector({collapsed})}>
-			{isAuth && (
-				<>
-					<div className={style.header({collapsed})}>
-						{collapsed && (
-							<IconButton size="big" withTheme aria-label="Новая доска" onClick={handleCreate}>
-								<Plus />
-							</IconButton>
-						)}
-						<IconButton
-							size="big"
-							withTheme
-							aria-label={collapsed ? 'Развернуть панель' : 'Свернуть панель'}
-							onClick={handleToggle}
-						>
-							{collapsed ? <ChevronRight /> : <ChevronLeft />}
-						</IconButton>
-					</div>
-					{!collapsed && <CreateBoard autoFocus={focusCreate} />}
-					<BoardsList collapsed={collapsed} />
-				</>
-			)}
+			<div className={style.header({collapsed})}>
+				{collapsed && (
+					<IconButton size="big" withTheme aria-label="Новая доска" onClick={handleCreate}>
+						<Plus />
+					</IconButton>
+				)}
+				<IconButton
+					size="big"
+					withTheme
+					aria-label={collapsed ? 'Развернуть панель' : 'Свернуть панель'}
+					onClick={handleToggle}
+				>
+					{collapsed ? <ChevronRight /> : <ChevronLeft />}
+				</IconButton>
+			</div>
+			{!collapsed && <CreateBoard autoFocus={focusCreate} />}
+			<BoardsList collapsed={collapsed} />
 		</div>
 	);
 };

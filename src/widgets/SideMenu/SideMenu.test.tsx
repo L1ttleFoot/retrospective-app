@@ -12,6 +12,12 @@ afterEach(() => {
 });
 
 describe('SideMenu', () => {
+	it('не рендерит пустую панель для гостя', () => {
+		const {container} = render(<SideMenu />);
+
+		expect(container).toBeEmptyDOMElement();
+	});
+
 	it('шеврон сворачивает панель, «Новая доска» разворачивает с фокусом в поле', async () => {
 		const user = userEvent.setup();
 

@@ -1,8 +1,8 @@
-import {flip, offset, useFloating} from '@floating-ui/react-dom';
+import {autoUpdate, flip, offset, shift, useFloating} from '@floating-ui/react-dom';
 import {SpringValue} from '@react-spring/web';
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {ClipboardCheck, Copy, X} from 'lucide-react';
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 
 import {useCopy} from '@/hooks/useCopy';
@@ -37,12 +37,20 @@ export const BoardsItem = (props: BoardItem) => {
 
 	const [hovered, setHovered] = useState(false);
 
-	const {refs, floatingStyles} = useFloating({
+	const {refs, floatingStyles, update} = useFloating({
 		open: hovered,
 		placement: 'right',
 		strategy: 'fixed',
-		middleware: [offset(8), flip()],
+		middleware: [offset(8), flip(), shift({padding: 8})],
 	});
+
+	useEffect(() => {
+		const {reference, floating} = refs;
+
+		if (!reference.current || !floating.current) return;
+
+		return autoUpdate(reference.current, floating.current, update);
+	}, [refs, update]);
 
 	const {mutate} = useMutation({
 		mutationFn: deleteBoard,
@@ -77,13 +85,31 @@ export const BoardsItem = (props: BoardItem) => {
 		}
 	};
 
+	const handleSelect = () => {
+		setHovered(false);
+		setCurrent();
+	};
+
+	const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+		if (e.key !== 'Enter' && e.key !== ' ') return;
+
+		e.preventDefault();
+		handleSelect();
+	};
+
 	return (
 		<Styled.BoardsItem
 			ref={refs.setReference}
 			style={style}
-			onClick={setCurrent}
-			onMouseEnter={() => collapsed && setHovered(true)}
+			onClick={handleSelect}
+			onMouseEnter={() => {
+				if (collapsed) setHovered(true);
+			}}
 			onMouseLeave={() => setHovered(false)}
+			onKeyDown={collapsed ? handleKeyDown : undefined}
+			role={collapsed ? 'button' : undefined}
+			tabIndex={collapsed ? 0 : undefined}
+			aria-label={collapsed ? item.title : undefined}
 			$isCurrent={item.id === currentBoardId}
 			$collapsed={collapsed}
 			$hue={getBoardHue(item.id)}
@@ -118,7 +144,8 @@ export const BoardsItem = (props: BoardItem) => {
 			<Portal>
 				{hovered && collapsed && (
 					<Styled.Tooltip ref={refs.setFloating} style={floatingStyles} role="tooltip">
-						{item.title} • {formatDate(item.createdAt)}
+						{item.title ? `${item.title} • ` : ''}
+						{formatDate(item.createdAt)}
 					</Styled.Tooltip>
 				)}
 			</Portal>

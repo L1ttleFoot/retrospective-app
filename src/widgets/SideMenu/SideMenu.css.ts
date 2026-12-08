@@ -14,11 +14,12 @@ export const selector = recipe({
 		background: themeVars.backgroundSecond,
 		boxShadow: themeVars.boxShadow,
 		zIndex: 100,
-		transition: 'width 200ms ease, padding 200ms ease',
+		scrollbarGutter: 'stable',
+		transition: 'width 500ms ease, padding 200ms ease',
 	},
 
 	variants: {
-		collapsed: {true: {width: '64px', padding: '12px 10px', alignItems: 'center'}, false: {}},
+		collapsed: {true: {width: '64px', padding: '12px 5px', alignItems: 'center'}, false: {}},
 	},
 
 	defaultVariants: {collapsed: false},
