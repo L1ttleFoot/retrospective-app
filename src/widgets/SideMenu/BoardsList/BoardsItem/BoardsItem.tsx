@@ -5,7 +5,7 @@ import {useNavigate} from 'react-router-dom';
 
 import {useCopy} from '@/hooks/useCopy';
 import {Board} from '@/src/widgets/Board/Board.types';
-import {useBoardId} from '@/src/widgets/Board/useBoardId';
+import {useBoardId} from '@/src/widgets/Board/hooks/useBoardId';
 import {IconButton} from '@/ui/IconButton';
 import {Spacer} from '@/ui/Spacer';
 import {formatDate} from '@/utils/dateUtils';
@@ -13,10 +13,15 @@ import {formatDate} from '@/utils/dateUtils';
 import {deleteBoard} from '../../api';
 import * as Styled from './BoardsItem.styled';
 
-type BoardItem = {item: Board; setCurrent: () => void; style: Record<string, SpringValue>};
+type BoardItem = {
+	item: Board;
+	setCurrent: () => void;
+	style: Record<string, SpringValue>;
+	collapsed?: boolean;
+};
 
 export const BoardsItem = (props: BoardItem) => {
-	const {item, setCurrent, style} = props;
+	const {item, setCurrent, style, collapsed = false} = props;
 
 	const queryClient = useQueryClient();
 
@@ -60,7 +65,12 @@ export const BoardsItem = (props: BoardItem) => {
 	};
 
 	return (
-		<Styled.BoardsItem style={style} onClick={setCurrent} $isCurrent={item.id === currentBoardId}>
+		<Styled.BoardsItem
+			style={style}
+			onClick={setCurrent}
+			$isCurrent={item.id === currentBoardId}
+			$collapsed={collapsed}
+		>
 			<Styled.Info>
 				<Styled.Label>{item.title}</Styled.Label>
 				<Styled.CreatedDate>{formatDate(item.createdAt)}</Styled.CreatedDate>

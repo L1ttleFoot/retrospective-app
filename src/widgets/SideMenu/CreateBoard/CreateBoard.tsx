@@ -10,7 +10,7 @@ import {capitalize} from '@/utils/capitalize';
 
 import {createBoard} from '../api';
 
-export const CreateBoard = () => {
+export const CreateBoard = ({autoFocus = false}: {autoFocus?: boolean}) => {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const {userData} = useAuth();
@@ -21,11 +21,8 @@ export const CreateBoard = () => {
 	const {mutate: mutateBoards} = useMutation({
 		mutationFn: createBoard,
 		onSuccess: ({id}) => {
-			if (id) {
-				navigate({pathname: '/', search: createSearchParams({id}).toString()});
-			}
-			navigate({pathname: '/', search: createSearchParams({id: id ?? ''}).toString()});
 			setTitle('');
+			navigate({pathname: '/', search: createSearchParams({id: id ?? ''}).toString()});
 			queryClient.invalidateQueries({queryKey: ['boards']});
 		},
 	});
@@ -52,6 +49,7 @@ export const CreateBoard = () => {
 					value={title}
 					onChange={(e) => handlerChange(e)}
 					error={isError}
+					autoFocus={autoFocus}
 				/>
 			</Box>
 			<Button onClick={handleCreate} fullWidth>

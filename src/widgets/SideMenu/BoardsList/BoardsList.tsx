@@ -3,12 +3,12 @@ import {createSearchParams, useNavigate} from 'react-router-dom';
 
 import {Board} from '@/src/widgets/Board/Board.types';
 
-import {useBoardId} from '../../Board/useBoardId';
+import {useBoardId} from '../../Board/hooks/useBoardId';
 import {BoardsItem} from './BoardsItem';
-import * as Styled from './BoardsList.styled';
+import * as styles from './BoardsList.css';
 import {useBoardData} from './useBoardsData';
 
-export const BoardsList = () => {
+export const BoardsList = ({collapsed = false}: {collapsed?: boolean}) => {
 	const {boardsData} = useBoardData();
 
 	const navigate = useNavigate();
@@ -30,15 +30,16 @@ export const BoardsList = () => {
 	});
 
 	return (
-		<Styled.BoardsList>
+		<div className={styles.boardsList}>
 			{transitions((style, item) => (
 				<BoardsItem
 					key={item.id}
 					setCurrent={() => setCurrent(item.id)}
 					style={style}
 					item={item}
+					collapsed={collapsed}
 				/>
 			))}
-		</Styled.BoardsList>
+		</div>
 	);
 };

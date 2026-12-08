@@ -1,7 +1,7 @@
 import {animated} from '@react-spring/web';
 import styled from 'styled-components';
 
-export const BoardsItem = styled(animated.div)<{$isCurrent?: boolean}>`
+export const BoardsItem = styled(animated.div)<{$isCurrent?: boolean; $collapsed?: boolean}>`
   padding: 10px;
   height: 100%;
   width: 100%;
