@@ -4,22 +4,39 @@ import {themeVars} from '@/src/theme.css';
 
 export const selector = recipe({
 	base: {
-		padding: '12px 18px',
+		padding: '12px 10px',
 		height: '100%',
 		display: 'flex',
 		flexDirection: 'column',
 		width: '280px',
-		overflowY: 'auto',
+		overflow: 'hidden',
 		borderRadius: 10,
 		background: themeVars.backgroundSecond,
 		boxShadow: themeVars.boxShadow,
 		zIndex: 100,
-		scrollbarGutter: 'stable',
 		transition: 'width 500ms ease, padding 200ms ease',
 	},
 
+	variants: {collapsed: {true: {width: '64px'}, false: {}}},
+
+	defaultVariants: {collapsed: false},
+});
+
+export const scrollArea = recipe({
+	base: {
+		flex: 1,
+		minHeight: 0,
+		width: '100%',
+		display: 'flex',
+		flexDirection: 'column',
+		overflowY: 'auto',
+	},
+
 	variants: {
-		collapsed: {true: {width: '64px', padding: '12px 5px', alignItems: 'center'}, false: {}},
+		collapsed: {
+			true: {scrollbarWidth: 'none', selectors: {'&::-webkit-scrollbar': {width: 0, height: 0}}},
+			false: {},
+		},
 	},
 
 	defaultVariants: {collapsed: false},
@@ -35,6 +52,14 @@ export const header = recipe({
 	},
 
 	variants: {collapsed: {true: {flexDirection: 'column', justifyContent: 'center'}, false: {}}},
+
+	defaultVariants: {collapsed: false},
+});
+
+export const footer = recipe({
+	base: {display: 'flex', justifyContent: 'flex-end', marginTop: 8},
+
+	variants: {collapsed: {true: {justifyContent: 'center'}, false: {}}},
 
 	defaultVariants: {collapsed: false},
 });

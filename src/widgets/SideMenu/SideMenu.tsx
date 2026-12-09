@@ -28,12 +28,18 @@ export const SideMenu = () => {
 
 	return (
 		<div className={style.selector({collapsed})}>
-			<div className={style.header({collapsed})}>
-				{collapsed && (
+			{collapsed && (
+				<div className={style.header({collapsed})}>
 					<IconButton size="big" withTheme aria-label="Новая доска" onClick={handleCreate}>
 						<Plus />
 					</IconButton>
-				)}
+				</div>
+			)}
+			<div className={style.scrollArea({collapsed})}>
+				{!collapsed && <CreateBoard autoFocus={focusCreate} />}
+				<BoardsList collapsed={collapsed} />
+			</div>
+			<div className={style.footer({collapsed})}>
 				<IconButton
 					size="big"
 					withTheme
@@ -43,8 +49,6 @@ export const SideMenu = () => {
 					{collapsed ? <ChevronRight /> : <ChevronLeft />}
 				</IconButton>
 			</div>
-			{!collapsed && <CreateBoard autoFocus={focusCreate} />}
-			<BoardsList collapsed={collapsed} />
 		</div>
 	);
 };
