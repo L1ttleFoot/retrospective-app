@@ -26,7 +26,7 @@ export const buttonRecipe = recipe({
 
 		':disabled': {backgroundColor: themeVars.disabled, color: '#c0c9d8', cursor: 'default'},
 
-		':active': {transform: 'scale(0.98)'},
+		selectors: {'&:active:not(:disabled)': {transform: 'scale(0.98)'}},
 	},
 
 	variants: {

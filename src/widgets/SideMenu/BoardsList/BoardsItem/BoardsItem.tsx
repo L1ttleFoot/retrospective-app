@@ -1,12 +1,13 @@
 import {autoUpdate, flip, offset, shift, useFloating} from '@floating-ui/react-dom';
 import {useMutation, useQueryClient} from '@tanstack/react-query';
-import {ClipboardCheck, Copy, X} from 'lucide-react';
+import {Copy, CopyCheck, X} from 'lucide-react';
 import {useEffect, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 
 import {useCopy} from '@/hooks/useCopy';
 import {Board} from '@/src/widgets/Board/Board.types';
 import {useBoardId} from '@/src/widgets/Board/hooks/useBoardId';
+import {AnimatedIcon} from '@/ui/AnimatedIcon';
 import {IconButton} from '@/ui/IconButton';
 import {Portal} from '@/ui/Portal';
 import {Spacer} from '@/ui/Spacer';
@@ -14,12 +15,12 @@ import {formatDate} from '@/utils/dateUtils';
 
 import {deleteBoard} from '../../api';
 import * as Styled from './BoardsItem.styled';
-import {getBoardHue, getBoardInitials} from './boardBadge';
+import {getBoardInitials} from './boardBadge';
 
-type BoardItem = {item: Board; setCurrent: () => void; collapsed?: boolean};
+type BoardItem = {item: Board; index: number; setCurrent: () => void; collapsed?: boolean};
 
 export const BoardsItem = (props: BoardItem) => {
-	const {item, setCurrent, collapsed = false} = props;
+	const {item, index, setCurrent, collapsed = false} = props;
 
 	const queryClient = useQueryClient();
 
@@ -90,13 +91,13 @@ export const BoardsItem = (props: BoardItem) => {
 		e.preventDefault();
 		handleSelect();
 	};
-
 	return (
 		<Styled.BoardsItem
 			ref={refs.setReference}
 			initial={{x: '-20rem', opacity: 0}}
 			animate={{x: 0, opacity: 1}}
 			exit={{x: '-20rem', opacity: 0}}
+			transition={{duration: 0.3, delay: index * 0.05}}
 			onClick={handleSelect}
 			onMouseEnter={() => {
 				if (collapsed) setHovered(true);
@@ -108,7 +109,6 @@ export const BoardsItem = (props: BoardItem) => {
 			aria-label={collapsed ? item.title : undefined}
 			$isCurrent={item.id === currentBoardId}
 			$collapsed={collapsed}
-			$hue={getBoardHue(item.id)}
 		>
 			{collapsed ? (
 				<Styled.Initials>{getBoardInitials(item.title)}</Styled.Initials>
@@ -122,10 +122,15 @@ export const BoardsItem = (props: BoardItem) => {
 					<IconButton
 						size="verySmall"
 						aria-label="Копировать ссылку"
-						onClick={() => copy(window.location.href)}
+						onClick={(e) => {
+							e.stopPropagation();
+							copy(window.location.href);
+						}}
 						withTheme={true}
 					>
-						{copied ? <ClipboardCheck /> : <Copy />}
+						<AnimatedIcon iconKey={copied ? 'copied' : 'copy'}>
+							{copied ? <CopyCheck /> : <Copy />}
+						</AnimatedIcon>
 					</IconButton>
 					<IconButton
 						size="small"
@@ -137,6 +142,7 @@ export const BoardsItem = (props: BoardItem) => {
 					</IconButton>
 				</>
 			)}
+
 			<Portal>
 				{hovered && collapsed && (
 					<Styled.Tooltip ref={refs.setFloating} style={floatingStyles} role="tooltip">

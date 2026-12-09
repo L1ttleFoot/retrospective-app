@@ -15,6 +15,3 @@ export const getBoardInitials = (title: string): string => {
 
 	return initials.toUpperCase();
 };
-
-export const getBoardHue = (id: string): number =>
-	Array.from(id).reduce((hue, char) => (hue * 31 + (char.codePointAt(0) ?? 0)) % 360, 0);

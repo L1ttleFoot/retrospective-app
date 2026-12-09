@@ -22,9 +22,10 @@ export const BoardsList = ({collapsed = false}: {collapsed?: boolean}) => {
 	return (
 		<div className={styles.boardsList}>
 			<AnimatePresence>
-				{(boardsData?.boards ?? []).map((item) => (
+				{(boardsData?.boards ?? []).map((item, index) => (
 					<BoardsItem
 						key={item.id}
+						index={index}
 						setCurrent={() => setCurrent(item.id)}
 						item={item}
 						collapsed={collapsed}

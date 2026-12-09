@@ -33,7 +33,8 @@ export const SideMenu = () => {
 	return (
 		<motion.div
 			animate={{width: collapsed ? 64 : 280}}
-			transition={{type: 'spring', stiffness: 300, damping: 30}}
+			transition={{type: 'spring', stiffness: 300, damping: 25}}
+			//transition={{type: 'spring', stiffness: 450, damping: 35, mass: 0.8}}
 			className={style.selector({collapsed})}
 		>
 			{collapsed && (
@@ -48,10 +49,11 @@ export const SideMenu = () => {
 					{!collapsed && (
 						<motion.div
 							key="create"
-							initial={{opacity: 0}}
-							animate={{opacity: 1}}
+							initial={{opacity: 0, height: 0}}
+							animate={{opacity: 1, height: 'auto'}}
 							exit={{opacity: 0, height: 0}}
 							style={{width: '100%', overflow: 'hidden'}}
+							transition={{duration: 0.2, ease: 'easeOut'}}
 						>
 							<CreateBoard autoFocus={focusCreate} />
 						</motion.div>
