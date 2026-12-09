@@ -1,5 +1,3 @@
-import {motion} from 'motion/react';
-
 import {AppBar} from '@/src/widgets/AppBar';
 import {Board} from '@/src/widgets/Board';
 import {SideMenu} from '@/src/widgets/SideMenu';
@@ -12,9 +10,9 @@ export const MainPage = () => {
 			<AppBar />
 			<div className={style.main}>
 				<SideMenu />
-				<motion.div layout className={style.boardArea}>
+				<div className={style.boardArea}>
 					<Board />
-				</motion.div>
+				</div>
 			</div>
 		</div>
 	);

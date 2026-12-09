@@ -6,7 +6,6 @@ export const BoardsItem = styled(motion.div)<{
 	$collapsed?: boolean;
 	$hue?: number;
 }>`
-  position: relative;
   padding: ${({$collapsed}) => ($collapsed ? '0' : '10px')};
   height: ${({$collapsed}) => ($collapsed ? '44px' : 'auto')};
   width: ${({$collapsed}) => ($collapsed ? '44px' : '100%')};

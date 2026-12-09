@@ -28,31 +28,35 @@ export const SideMenu = () => {
 	if (!isAuth) return null;
 
 	return (
-		<motion.div layout className={style.selector({collapsed})}>
+		<motion.div
+			animate={{width: collapsed ? 64 : 280}}
+			transition={{type: 'spring', stiffness: 300, damping: 30}}
+			className={style.selector({collapsed})}
+		>
 			{collapsed && (
-				<motion.div layout className={style.header({collapsed})}>
+				<div className={style.header({collapsed})}>
 					<IconButton size="big" withTheme aria-label="Новая доска" onClick={handleCreate}>
 						<Plus />
 					</IconButton>
-				</motion.div>
+				</div>
 			)}
-			<motion.div layout layoutScroll className={style.scrollArea({collapsed})}>
+			<div className={style.scrollArea({collapsed})}>
 				<AnimatePresence initial={false}>
 					{!collapsed && (
 						<motion.div
 							key="create"
 							initial={{opacity: 0}}
 							animate={{opacity: 1}}
-							exit={{opacity: 0}}
-							style={{width: '100%'}}
+							exit={{opacity: 0, height: 0}}
+							style={{width: '100%', overflow: 'hidden'}}
 						>
 							<CreateBoard autoFocus={focusCreate} />
 						</motion.div>
 					)}
 				</AnimatePresence>
 				<BoardsList collapsed={collapsed} />
-			</motion.div>
-			<motion.div layout className={style.footer({collapsed})}>
+			</div>
+			<div className={style.footer({collapsed})}>
 				<IconButton
 					size="big"
 					withTheme
@@ -61,7 +65,7 @@ export const SideMenu = () => {
 				>
 					{collapsed ? <ChevronRight /> : <ChevronLeft />}
 				</IconButton>
-			</motion.div>
+			</div>
 		</motion.div>
 	);
 };

@@ -1,3 +1,4 @@
+import {AnimatePresence} from 'motion/react';
 import {createSearchParams, useNavigate} from 'react-router-dom';
 
 import {useBoardId} from '../../Board/hooks/useBoardId';
@@ -20,14 +21,16 @@ export const BoardsList = ({collapsed = false}: {collapsed?: boolean}) => {
 
 	return (
 		<div className={styles.boardsList}>
-			{(boardsData?.boards ?? []).map((item) => (
-				<BoardsItem
-					key={item.id}
-					setCurrent={() => setCurrent(item.id)}
-					item={item}
-					collapsed={collapsed}
-				/>
-			))}
+			<AnimatePresence>
+				{(boardsData?.boards ?? []).map((item) => (
+					<BoardsItem
+						key={item.id}
+						setCurrent={() => setCurrent(item.id)}
+						item={item}
+						collapsed={collapsed}
+					/>
+				))}
+			</AnimatePresence>
 		</div>
 	);
 };
