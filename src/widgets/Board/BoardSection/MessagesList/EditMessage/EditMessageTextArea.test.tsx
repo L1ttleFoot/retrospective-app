@@ -3,9 +3,10 @@ import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {HttpResponse, http} from 'msw';
 import {useState} from 'react';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {server} from '@/src/mocks/node';
+import {useToast} from '@/store/useToasts';
 import {render} from '@/utils/testUtils';
 
 import {Message} from '../../BoardSection.types';
@@ -57,17 +58,13 @@ describe('EditMessageTextArea', () => {
 
 	beforeEach(() => {
 		requests = [];
+		useToast.setState({toasts: []});
 		server.use(
 			http.patch('*/api/messages/:messageId', async ({request, params}) => {
 				requests.push({messageId: String(params.messageId), body: await request.json()});
 				return HttpResponse.json({});
 			}),
 		);
-		vi.spyOn(console, 'error').mockImplementation(() => {});
-	});
-
-	afterEach(() => {
-		vi.restoreAllMocks();
 	});
 
 	it('показывает текст сообщения и получает фокус сразу после открытия', () => {
@@ -147,7 +144,7 @@ describe('EditMessageTextArea', () => {
 		expect(handleEditField).toHaveBeenCalledWith(false);
 	});
 
-	it('при ошибке сервера откатывает текст в кэше и логирует ошибку', async () => {
+	it('при ошибке сервера откатывает текст в кэше и показывает тост', async () => {
 		server.use(
 			http.patch('*/api/messages/:messageId', () =>
 				HttpResponse.json({message: 'boom'}, {status: 500}),
@@ -161,7 +158,11 @@ describe('EditMessageTextArea', () => {
 		await user.type(textarea, 'Будет откат');
 		await user.keyboard('{Enter}');
 
-		await waitFor(() => expect(console.error).toHaveBeenCalled());
+		await waitFor(() =>
+			expect(useToast.getState().toasts).toEqual([
+				expect.objectContaining({toastType: 'error', message: 'Не удалось сохранить сообщение'}),
+			]),
+		);
 		await waitFor(() => expect(getCachedText()).toBe(ORIGINAL_TEXT));
 	});
 });

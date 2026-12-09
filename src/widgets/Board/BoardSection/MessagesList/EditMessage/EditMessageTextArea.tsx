@@ -1,6 +1,8 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {ChangeEvent, useState} from 'react';
 
+import {toasts} from '@/store/useToasts';
+
 import {updateMessage} from '../../api';
 import {Message} from '../../BoardSection.types';
 import * as style from './EditMessage.css';
@@ -39,9 +41,9 @@ export const EditMessageTextArea = ({
 
 			return {previousData, sectionId};
 		},
-		onError: (error, _, context) => {
+		onError: (_error, _, context) => {
 			queryClient.setQueryData(['messages', context?.sectionId], context?.previousData);
-			console.error('Failed to delete message:', error);
+			toasts.error('Не удалось сохранить сообщение');
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({queryKey: ['messages', sectionId]});

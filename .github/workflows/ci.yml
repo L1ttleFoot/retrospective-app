@@ -43,4 +43,4 @@ jobs:
             Статус: ${{ job.status == 'success' && '✅ Успешно' || '❌ Ошибка' }}
             Ветка: ${{ github.head_ref || github.ref_name }}
             Автор: ${{ github.actor }}
-            Посмотреть: https://github.com/{{ github.repository }}/actions/runs/${{ github.run_id }}
+            Посмотреть: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
