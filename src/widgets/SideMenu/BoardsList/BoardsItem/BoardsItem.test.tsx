@@ -15,7 +15,7 @@ const board: Board = {
 };
 
 const renderItem = (collapsed: boolean, setCurrent = vi.fn()) =>
-	render(<BoardsItem item={board} setCurrent={setCurrent} style={{}} collapsed={collapsed} />);
+	render(<BoardsItem item={board} setCurrent={setCurrent} collapsed={collapsed} />);
 
 beforeAll(() => {
 	const root = document.createElement('div');

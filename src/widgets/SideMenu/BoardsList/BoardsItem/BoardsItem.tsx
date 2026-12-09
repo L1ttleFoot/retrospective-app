@@ -1,7 +1,7 @@
 import {autoUpdate, flip, offset, shift, useFloating} from '@floating-ui/react-dom';
-import {SpringValue} from '@react-spring/web';
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {ClipboardCheck, Copy, X} from 'lucide-react';
+import {AnimatePresence, motion} from 'motion/react';
 import {useEffect, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 
@@ -17,15 +17,10 @@ import {deleteBoard} from '../../api';
 import * as Styled from './BoardsItem.styled';
 import {getBoardHue, getBoardInitials} from './boardBadge';
 
-type BoardItem = {
-	item: Board;
-	setCurrent: () => void;
-	style: Record<string, SpringValue>;
-	collapsed?: boolean;
-};
+type BoardItem = {item: Board; setCurrent: () => void; collapsed?: boolean};
 
 export const BoardsItem = (props: BoardItem) => {
-	const {item, setCurrent, style, collapsed = false} = props;
+	const {item, setCurrent, collapsed = false} = props;
 
 	const queryClient = useQueryClient();
 
@@ -99,8 +94,8 @@ export const BoardsItem = (props: BoardItem) => {
 
 	return (
 		<Styled.BoardsItem
+			layout
 			ref={refs.setReference}
-			style={style}
 			onClick={handleSelect}
 			onMouseEnter={() => {
 				if (collapsed) setHovered(true);
@@ -114,33 +109,50 @@ export const BoardsItem = (props: BoardItem) => {
 			$collapsed={collapsed}
 			$hue={getBoardHue(item.id)}
 		>
-			{collapsed ? (
-				<Styled.Initials>{getBoardInitials(item.title)}</Styled.Initials>
-			) : (
-				<>
-					<Styled.Info>
-						<Styled.Label>{item.title}</Styled.Label>
-						<Styled.CreatedDate>{formatDate(item.createdAt)}</Styled.CreatedDate>
-					</Styled.Info>
-					<Spacer />
-					<IconButton
-						size="verySmall"
-						aria-label="Копировать ссылку"
-						onClick={() => copy(window.location.href)}
-						withTheme={true}
+			<AnimatePresence initial={false} mode="popLayout">
+				{collapsed ? (
+					<motion.span
+						key="initials"
+						layout
+						initial={{opacity: 0}}
+						animate={{opacity: 1}}
+						exit={{opacity: 0}}
 					>
-						{copied ? <ClipboardCheck /> : <Copy />}
-					</IconButton>
-					<IconButton
-						size="small"
-						aria-label="Удалить доску"
-						onClick={(e) => handleDelete(e)}
-						withTheme={true}
+						<Styled.Initials>{getBoardInitials(item.title)}</Styled.Initials>
+					</motion.span>
+				) : (
+					<motion.div
+						key="details"
+						layout
+						initial={{opacity: 0}}
+						animate={{opacity: 1}}
+						exit={{opacity: 0}}
+						style={{display: 'flex', alignItems: 'center', gap: 5, width: '100%'}}
 					>
-						<X />
-					</IconButton>
-				</>
-			)}
+						<Styled.Info>
+							<Styled.Label>{item.title}</Styled.Label>
+							<Styled.CreatedDate>{formatDate(item.createdAt)}</Styled.CreatedDate>
+						</Styled.Info>
+						<Spacer />
+						<IconButton
+							size="verySmall"
+							aria-label="Копировать ссылку"
+							onClick={() => copy(window.location.href)}
+							withTheme={true}
+						>
+							{copied ? <ClipboardCheck /> : <Copy />}
+						</IconButton>
+						<IconButton
+							size="small"
+							aria-label="Удалить доску"
+							onClick={(e) => handleDelete(e)}
+							withTheme={true}
+						>
+							<X />
+						</IconButton>
+					</motion.div>
+				)}
+			</AnimatePresence>
 			<Portal>
 				{hovered && collapsed && (
 					<Styled.Tooltip ref={refs.setFloating} style={floatingStyles} role="tooltip">

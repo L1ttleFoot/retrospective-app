@@ -1,7 +1,7 @@
-import {animated} from '@react-spring/web';
+import {motion} from 'motion/react';
 import styled from 'styled-components';
 
-export const BoardsItem = styled(animated.div)<{
+export const BoardsItem = styled(motion.div)<{
 	$isCurrent?: boolean;
 	$collapsed?: boolean;
 	$hue?: number;

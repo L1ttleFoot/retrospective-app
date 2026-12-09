@@ -13,8 +13,6 @@ export const selector = recipe({
 		borderRadius: 10,
 		background: themeVars.backgroundSecond,
 		boxShadow: themeVars.boxShadow,
-		zIndex: 100,
-		transition: 'width 500ms ease, padding 200ms ease',
 	},
 
 	variants: {collapsed: {true: {width: '64px'}, false: {}}},

@@ -1,4 +1,5 @@
 import {ChevronLeft, ChevronRight, Plus} from 'lucide-react';
+import {AnimatePresence, motion} from 'motion/react';
 import {useState} from 'react';
 
 import {useAuth} from '@/store/useAuth';
@@ -27,7 +28,7 @@ export const SideMenu = () => {
 	if (!isAuth) return null;
 
 	return (
-		<div className={style.selector({collapsed})}>
+		<motion.div layout className={style.selector({collapsed})}>
 			{collapsed && (
 				<div className={style.header({collapsed})}>
 					<IconButton size="big" withTheme aria-label="Новая доска" onClick={handleCreate}>
@@ -36,7 +37,19 @@ export const SideMenu = () => {
 				</div>
 			)}
 			<div className={style.scrollArea({collapsed})}>
-				{!collapsed && <CreateBoard autoFocus={focusCreate} />}
+				<AnimatePresence initial={false}>
+					{!collapsed && (
+						<motion.div
+							key="create"
+							initial={{opacity: 0}}
+							animate={{opacity: 1}}
+							exit={{opacity: 0}}
+							style={{width: '100%'}}
+						>
+							<CreateBoard autoFocus={focusCreate} />
+						</motion.div>
+					)}
+				</AnimatePresence>
 				<BoardsList collapsed={collapsed} />
 			</div>
 			<div className={style.footer({collapsed})}>
@@ -49,6 +62,6 @@ export const SideMenu = () => {
 					{collapsed ? <ChevronRight /> : <ChevronLeft />}
 				</IconButton>
 			</div>
-		</div>
+		</motion.div>
 	);
 };

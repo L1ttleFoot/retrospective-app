@@ -17,7 +17,10 @@ export const wrapper = style({
 export const main = style({
 	height: '100%',
 	width: '100%',
-	overflowY: 'auto',
+	display: 'flex',
+	gap: '10px',
 	borderRadius: '10px',
-	boxShadow: themeVars.boxShadow,
+	minHeight: 0,
 });
+
+export const boardArea = style({flex: 1, minWidth: 0, height: '100%', display: 'flex'});
