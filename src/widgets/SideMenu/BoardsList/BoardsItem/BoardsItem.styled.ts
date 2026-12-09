@@ -17,7 +17,7 @@ export const BoardsItem = styled(animated.div)<{
 			? `hsl(${$hue} ${theme.currentTheme === 'dark' ? '25% 25%' : '45% 88%'})`
 			: theme.backgroundFourth};
   box-shadow: ${({$collapsed, theme}) =>
-		$collapsed || theme.boxShadow === 'none' ? 'none' : '0 2px 6px rgba(61, 72, 108, 0.16)'};
+		$collapsed || theme.boxShadow === 'none' ? 'none' : '0 2px 8px rgba(61, 72, 108, 0.16)'};
   cursor: pointer;
   align-items: center;
   justify-content: ${({$collapsed}) => ($collapsed ? 'center' : 'flex-start')};

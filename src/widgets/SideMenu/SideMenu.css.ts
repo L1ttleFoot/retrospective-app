@@ -36,6 +36,7 @@ export const scrollArea = recipe({
 		collapsed: {
 			true: {
 				width: '100%',
+				padding: 0,
 				scrollbarWidth: 'none',
 				selectors: {'&::-webkit-scrollbar': {width: 0, height: 0}},
 			},
