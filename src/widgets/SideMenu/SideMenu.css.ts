@@ -9,7 +9,7 @@ export const selector = recipe({
 		display: 'flex',
 		flexDirection: 'column',
 		width: '280px',
-		overflow: 'hidden',
+		overflow: 'clip',
 		borderRadius: 10,
 		background: themeVars.backgroundSecond,
 		boxShadow: themeVars.boxShadow,
