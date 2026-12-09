@@ -3,6 +3,7 @@ import {AnimatePresence, motion} from 'motion/react';
 import {useState} from 'react';
 
 import {useAuth} from '@/store/useAuth';
+import {useSideMenu} from '@/store/useSideMenu';
 import {IconButton} from '@/ui/IconButton';
 
 import {BoardsList} from './BoardsList';
@@ -12,12 +13,14 @@ import * as style from './SideMenu.css';
 export const SideMenu = () => {
 	const {isAuth} = useAuth();
 
-	const [collapsed, setCollapsed] = useState(false);
+	const collapsed = useSideMenu((state) => state.collapsed);
+	const setCollapsed = useSideMenu((state) => state.setCollapsed);
+
 	const [focusCreate, setFocusCreate] = useState(false);
 
 	const handleToggle = () => {
 		setFocusCreate(false);
-		setCollapsed((value) => !value);
+		setCollapsed(!collapsed);
 	};
 
 	const handleCreate = () => {

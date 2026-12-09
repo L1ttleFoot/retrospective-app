@@ -1,18 +1,34 @@
 import {screen, waitForElementToBeRemoved} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {MotionConfig} from 'motion/react';
-import {afterEach, describe, expect, it} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 
 import {useAuth} from '@/store/useAuth';
+import {useSideMenu} from '@/store/useSideMenu';
 import {render} from '@/utils/testUtils';
 
 import {SideMenu} from './SideMenu';
+
+beforeEach(() => {
+	localStorage.clear();
+	useSideMenu.setState({collapsed: false});
+});
 
 afterEach(() => {
 	useAuth.setState({isAuth: false});
 });
 
 describe('SideMenu', () => {
+	it('по умолчанию свёрнута', () => {
+		useSideMenu.setState({collapsed: true});
+		useAuth.setState({isAuth: true});
+
+		render(<SideMenu />);
+
+		expect(screen.getByRole('button', {name: 'Развернуть панель'})).toBeInTheDocument();
+		expect(screen.queryByPlaceholderText('Название доски')).not.toBeInTheDocument();
+	});
+
 	it('не рендерит пустую панель для гостя', () => {
 		const {container} = render(<SideMenu />);
 
