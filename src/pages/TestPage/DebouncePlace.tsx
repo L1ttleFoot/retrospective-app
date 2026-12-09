@@ -1,6 +1,6 @@
 import {useDebounce} from '@/hooks/useDebounce';
 
-import * as Styled from './TestPage.styled';
+import * as style from './TestPage.css';
 
 export const DebouncePlace = () => {
 	const debouncedFunc = useDebounce(
@@ -13,8 +13,8 @@ export const DebouncePlace = () => {
 	};
 
 	return (
-		<Styled.TestSandboxes onMouseMove={onMouseMoveHandler}>
+		<div className={style.testSandboxes} onMouseMove={onMouseMoveHandler}>
 			Debounce Test Place
-		</Styled.TestSandboxes>
+		</div>
 	);
 };

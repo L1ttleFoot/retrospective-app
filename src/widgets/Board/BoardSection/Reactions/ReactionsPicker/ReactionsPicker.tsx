@@ -10,7 +10,7 @@ import {ReactionItem} from '@/ui/ReactionItem';
 
 import {UserReaction} from '../../BoardSection.types';
 import {useMessageReactions} from '../hooks/useMessageReactions';
-import * as Styled from './ReactionsPicker.styled';
+import * as style from './ReactionsPicker.css';
 
 type ReactionPickerProps = {
 	messageId: string;
@@ -52,7 +52,8 @@ export const ReactionsPicker = ({
 			{open && (
 				<Portal>
 					<Backdrop onClose={handleClose} isTransparent>
-						<Styled.Reactions
+						<div
+							className={style.reactions}
 							ref={refs.setFloating}
 							style={{position: strategy, top: y ?? 0, left: x ?? 0}}
 						>
@@ -63,7 +64,7 @@ export const ReactionsPicker = ({
 									onClick={() => handleSelectReaction(reaction)}
 								/>
 							))}
-						</Styled.Reactions>
+						</div>
 					</Backdrop>
 				</Portal>
 			)}

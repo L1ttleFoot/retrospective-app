@@ -3,7 +3,7 @@ import {ChangeEvent, useState} from 'react';
 
 import {updateMessage} from '../../api';
 import {Message} from '../../BoardSection.types';
-import * as Styled from './EditMessage.styled';
+import * as style from './EditMessage.css';
 
 type EditMessageTextAreaProps = {
 	text: Message['text'];
@@ -70,7 +70,8 @@ export const EditMessageTextArea = ({
 	const handleBlur = () => sendMessage();
 
 	return (
-		<Styled.TextArea
+		<textarea
+			className={style.textArea}
 			autoFocus
 			value={editedText}
 			onChange={handleChange}

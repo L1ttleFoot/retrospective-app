@@ -4,8 +4,8 @@ import {v4} from 'uuid';
 import {Divider} from '@/ui/Divider';
 import {Header} from '@/ui/Header/Header';
 
-import {useBoardId} from '../Board/useBoardId';
-import * as Styled from './AddSections.styled';
+import {useBoardId} from '../Board/hooks/useBoardId';
+import * as style from './AddSections.css';
 import {colorsList} from './ColorPicker/ColorPicker.consts';
 import {CreateSections} from './CreateSections';
 import {SectionsForm} from './CreateSections/CreateSections';
@@ -28,13 +28,13 @@ export const AddSections = ({handleClose}: AddSectionsProps) => {
 
 	return (
 		<FormProvider {...methods}>
-			<Styled.AddSections>
+			<div className={style.addSections}>
 				<Header title="Создание секций" subtitle="Настройка структуры доски" />
 				<Divider />
 				<TemplatesList />
 				<Divider />
 				<CreateSections handleClose={handleClose} />
-			</Styled.AddSections>
+			</div>
 		</FormProvider>
 	);
 };

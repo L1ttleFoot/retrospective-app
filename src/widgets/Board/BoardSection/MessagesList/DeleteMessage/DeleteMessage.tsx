@@ -26,9 +26,8 @@ export const DeleteMessage = ({messageId, sectionId}: DeleteMessageProps) => {
 
 			return {previousData, sectionId};
 		},
-		onError: (error, _, context) => {
+		onError: (_error, _, context) => {
 			queryClient.setQueryData(['messages', context?.sectionId], context?.previousData);
-			console.error('Failed to delete message:', error);
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({queryKey: ['messages', sectionId]});

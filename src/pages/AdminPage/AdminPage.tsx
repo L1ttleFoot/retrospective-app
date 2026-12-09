@@ -1,15 +1,15 @@
 import {AdminDashboard} from '@/src/widgets/AdminDashboard';
 import {AppBar} from '@/src/widgets/AppBar';
 
-import * as Styled from './AdminPage.styled';
+import * as style from './AdminPage.css';
 
 export const AdminPage = () => {
 	return (
-		<Styled.Wrapper>
+		<div className={style.wrapper}>
 			<AppBar />
-			<Styled.AdminPage>
+			<div className={style.adminPage}>
 				<AdminDashboard />
-			</Styled.AdminPage>
-		</Styled.Wrapper>
+			</div>
+		</div>
 	);
 };

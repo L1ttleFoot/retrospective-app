@@ -12,12 +12,12 @@ import {IconButton} from '@/ui/IconButton';
 import {Input} from '@/ui/Input';
 
 import {Section} from '../../Board/BoardSection/BoardSection.types';
-import {useBoardId} from '../../Board/useBoardId';
+import {useBoardId} from '../../Board/hooks/useBoardId';
 import {createSections, createSectionsResponse} from '../api';
 import {ColorPicker} from '../ColorPicker';
 import {CreateTemplate} from '../SectionsTemplates/CreateTemplate';
 import {useSectionsTemplatesData} from '../SectionsTemplates/useSectionsTemplates';
-import * as Styled from './CreateSections.styled';
+import * as style from './CreateSections.css';
 
 type CreateSectionsProps = {handleClose: () => void};
 
@@ -98,20 +98,20 @@ export const CreateSections = ({handleClose}: CreateSectionsProps) => {
 	};
 
 	return (
-		<Styled.TemplateForm onSubmit={handleSubmit(onSubmit)}>
+		<form className={style.templateForm} onSubmit={handleSubmit(onSubmit)}>
 			<Header
 				title="Настройка секций"
 				subtitle="Выбор названия и цвета для каждой секции"
 				level={2}
 			/>
-			<Styled.SectionsConfig>
+			<div className={style.sectionsConfig}>
 				{fields.map((field, index) => {
 					const isTouched = touchedFields.sections?.[index]?.title;
 					const isEmpty = !watchedSections[index]?.title;
 					const hasError = !!errors.sections?.[index]?.title;
 
 					return (
-						<Styled.SectionConfigRow key={field.id}>
+						<div className={style.sectionConfigRow} key={field.id}>
 							<Input
 								id={`section-${index}-title`}
 								{...register(`sections.${index}.title`, {required: true})}
@@ -127,14 +127,14 @@ export const CreateSections = ({handleClose}: CreateSectionsProps) => {
 							<IconButton onClick={() => remove(index)} size="verySmall" withTheme={true}>
 								<X />
 							</IconButton>
-						</Styled.SectionConfigRow>
+						</div>
 					);
 				})}
 
 				<Button variant="outline" type="button" fullWidth onClick={onAdd}>
 					<PlusCircle /> Добавить секцию
 				</Button>
-			</Styled.SectionsConfig>
+			</div>
 
 			<Divider />
 
@@ -142,13 +142,13 @@ export const CreateSections = ({handleClose}: CreateSectionsProps) => {
 
 			<Divider />
 
-			<Styled.ControlButtons>
+			<div className={style.controlButtons}>
 				<Button variant="outline" type="button" onClick={handleClose}>
 					Отмена
 				</Button>
 
 				<Button type="submit">Создать секции</Button>
-			</Styled.ControlButtons>
-		</Styled.TemplateForm>
+			</div>
+		</form>
 	);
 };

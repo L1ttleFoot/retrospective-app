@@ -1,6 +1,6 @@
 import {useRef, useState} from 'react';
 
-import * as Styled from './SomeTestPage.styled';
+import * as style from './SomeTestPage.css';
 
 export const SomeTestPage = () => {
 	const [position1, setPosition1] = useState({x: 100, y: 200});
@@ -56,20 +56,29 @@ export const SomeTestPage = () => {
 	};
 
 	return (
-		<Styled.Wrapper>
-			<Styled.Main
+		<div className={style.wrapper}>
+			<div
+				className={style.main}
 				onMouseMove={handleMouseMove}
 				onMouseUp={handleMouseUp}
 				onMouseLeave={handleMouseUp}
 				ref={containerRef}
 			>
-				<Styled.Block x={position1.x} y={position1.y} onMouseDown={handleMouseDown('A')}>
-					<Styled.Text> Text 1</Styled.Text>
-				</Styled.Block>
+				<div
+					className={style.block}
+					style={{left: position1.x, top: position1.y}}
+					onMouseDown={handleMouseDown('A')}
+				>
+					<p className={style.text}> Text 1</p>
+				</div>
 
-				<Styled.Block x={position2.x} y={position2.y} onMouseDown={handleMouseDown('B')}>
-					<Styled.Text> Text 2</Styled.Text>
-				</Styled.Block>
+				<div
+					className={style.block}
+					style={{left: position2.x, top: position2.y}}
+					onMouseDown={handleMouseDown('B')}
+				>
+					<p className={style.text}> Text 2</p>
+				</div>
 				{/** biome-ignore lint/a11y/noSvgWithoutTitle: <explanation> */}
 				<svg
 					style={{
@@ -83,7 +92,7 @@ export const SomeTestPage = () => {
 				>
 					<path d={getPath()} stroke="teal" strokeWidth="2" fill="none" />
 				</svg>
-			</Styled.Main>
-		</Styled.Wrapper>
+			</div>
+		</div>
 	);
 };

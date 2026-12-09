@@ -5,7 +5,7 @@ import {DroppableOnDrag} from '@/ui/DND/Droppable/DroppableOnDrag';
 import {IconButton} from '@/ui/IconButton';
 
 import {AddMessage} from './AddMessage';
-import * as Styled from './BoardSection.styled';
+import * as style from './BoardSection.css';
 import {Section} from './BoardSection.types';
 import {MessagesList} from './MessagesList';
 import {useMessagesData} from './useMessagesData';
@@ -20,8 +20,8 @@ export const BoardSection = ({title, color, id}: Section) => {
 	const {messagesData} = useMessagesData(id);
 
 	return (
-		<Styled.BoardSection>
-			<Styled.BoardSectionHeader>
+		<div className={style.boardSection}>
+			<div className={style.boardSectionHeader}>
 				{title}
 				<IconButton
 					onClick={() => setShowInput(true)}
@@ -31,18 +31,18 @@ export const BoardSection = ({title, color, id}: Section) => {
 				>
 					<CirclePlus />
 				</IconButton>
-			</Styled.BoardSectionHeader>
+			</div>
 			<DroppableOnDrag dropId={id}>
 				{({isDraggingOver, ...props}) => (
-					<Styled.BoardSectionBody {...props} $isDraggingOver={isDraggingOver}>
+					<div className={style.boardSectionBody({draggingOver: isDraggingOver})} {...props}>
 						<MessagesList messages={messagesData.messages} color={color} />
 
 						{showInput && (
 							<AddMessage sectionId={id} handleShowInput={handleShowInput} color={color} />
 						)}
-					</Styled.BoardSectionBody>
+					</div>
 				)}
 			</DroppableOnDrag>
-		</Styled.BoardSection>
+		</div>
 	);
 };

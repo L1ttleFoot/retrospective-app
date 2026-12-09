@@ -14,7 +14,7 @@ import {Input} from '@/ui/Input';
 import {Template} from '../../AddSections.types';
 import {createTemplate} from '../../api';
 import {SectionsForm} from '../../CreateSections/CreateSections';
-import * as Styled from './CreateTemplate.styled';
+import * as style from './CreateTemplate.css';
 
 export const CreateTemplate = () => {
 	const client = useQueryClient();
@@ -71,8 +71,8 @@ export const CreateTemplate = () => {
 
 	if (isEditing) {
 		return (
-			<Styled.CreateTemplateWrapper>
-				<Styled.SaveTemplateRow>
+			<div className={style.createTemplateWrapper}>
+				<div className={style.saveTemplateRow}>
 					<Input
 						id="template-title"
 						autoFocus
@@ -93,14 +93,14 @@ export const CreateTemplate = () => {
 					>
 						<X />
 					</IconButton>
-				</Styled.SaveTemplateRow>
-			</Styled.CreateTemplateWrapper>
+				</div>
+			</div>
 		);
 	}
 
 	return (
-		<Styled.CreateTemplateWrapper>
-			<Styled.CreateTemplate onClick={() => setIsEditing(true)}>
+		<div className={style.createTemplateWrapper}>
+			<div className={style.createTemplateRow} onClick={() => setIsEditing(true)}>
 				<Bookmark color={theme.colors.primary} />
 				<Header
 					title="Сохранить как шаблон"
@@ -108,7 +108,7 @@ export const CreateTemplate = () => {
 					level={2}
 				/>
 				<ChevronRight style={{marginLeft: 'auto'}} />
-			</Styled.CreateTemplate>
-		</Styled.CreateTemplateWrapper>
+			</div>
+		</div>
 	);
 };

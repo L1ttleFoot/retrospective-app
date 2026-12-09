@@ -1,6 +1,6 @@
 import {useThrottle} from '@/hooks/useThrottle';
 
-import * as Styled from './TestPage.styled';
+import * as style from './TestPage.css';
 
 export const ThrottlePlace = () => {
 	const throttledFunc = useThrottle(
@@ -13,8 +13,8 @@ export const ThrottlePlace = () => {
 	};
 
 	return (
-		<Styled.TestSandboxes onMouseMove={onMouseMoveHandler}>
+		<div className={style.testSandboxes} onMouseMove={onMouseMoveHandler}>
 			Throttle Test Place
-		</Styled.TestSandboxes>
+		</div>
 	);
 };

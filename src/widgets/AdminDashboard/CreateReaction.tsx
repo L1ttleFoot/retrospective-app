@@ -4,7 +4,7 @@ import {useState} from 'react';
 import {Button} from '@/ui/Button';
 import {Input} from '@/ui/Input';
 
-import * as Styled from './AdminDashboard.styled';
+import * as style from './AdminDashboard.css';
 import {createReaction} from './api';
 
 export const CreateReaction = () => {
@@ -23,9 +23,9 @@ export const CreateReaction = () => {
 	};
 
 	return (
-		<Styled.CreateWrapper>
+		<div className={style.createWrapper}>
 			<h3>Создать реакцию</h3>
-			<Styled.CreateActions>
+			<div className={style.createActions}>
 				<Input name="id" onChange={handleReactinData} value={reactionData.id} placeholder="id" />
 				<Input
 					name="value"
@@ -34,7 +34,7 @@ export const CreateReaction = () => {
 					placeholder="value"
 				/>
 				<Button onClick={handleCreate}>Создать</Button>
-			</Styled.CreateActions>
-		</Styled.CreateWrapper>
+			</div>
+		</div>
 	);
 };

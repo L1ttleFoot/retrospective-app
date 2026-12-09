@@ -1,14 +1,13 @@
-//@ts-ignore
 import {OrbitControls} from '@react-three/drei';
 import {Canvas} from '@react-three/fiber';
 
 import {Cylinder} from './components/Cylinder';
-import * as Styled from './ThreeJS.styled';
+import * as style from './ThreeJS.css';
 
 export const ThreeJS = () => {
 	return (
-		<Styled.Wrapper>
-			<Styled.Main>
+		<div className={style.wrapper}>
+			<div className={style.main}>
 				<Canvas shadows camera={{fov: 60, position: [3, 3, 5]}} gl={{antialias: true}}>
 					{/* 1. Цвет фона самой 3D сцены */}
 					<color attach="background" args={['#202025']} />
@@ -49,7 +48,7 @@ export const ThreeJS = () => {
 					{/* 4. Интерактив: позволяет крутить и приближать сцену мышкой */}
 					<OrbitControls makeDefault enableDamping />
 				</Canvas>
-			</Styled.Main>
-		</Styled.Wrapper>
+			</div>
+		</div>
 	);
 };
