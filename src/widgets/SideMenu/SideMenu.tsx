@@ -30,13 +30,13 @@ export const SideMenu = () => {
 	return (
 		<motion.div layout className={style.selector({collapsed})}>
 			{collapsed && (
-				<div className={style.header({collapsed})}>
+				<motion.div layout className={style.header({collapsed})}>
 					<IconButton size="big" withTheme aria-label="Новая доска" onClick={handleCreate}>
 						<Plus />
 					</IconButton>
-				</div>
+				</motion.div>
 			)}
-			<div className={style.scrollArea({collapsed})}>
+			<motion.div layout layoutScroll className={style.scrollArea({collapsed})}>
 				<AnimatePresence initial={false}>
 					{!collapsed && (
 						<motion.div
@@ -51,8 +51,8 @@ export const SideMenu = () => {
 					)}
 				</AnimatePresence>
 				<BoardsList collapsed={collapsed} />
-			</div>
-			<div className={style.footer({collapsed})}>
+			</motion.div>
+			<motion.div layout className={style.footer({collapsed})}>
 				<IconButton
 					size="big"
 					withTheme
@@ -61,7 +61,7 @@ export const SideMenu = () => {
 				>
 					{collapsed ? <ChevronRight /> : <ChevronLeft />}
 				</IconButton>
-			</div>
+			</motion.div>
 		</motion.div>
 	);
 };
