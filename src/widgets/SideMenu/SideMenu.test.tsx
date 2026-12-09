@@ -1,4 +1,4 @@
-import {screen} from '@testing-library/react';
+import {screen, waitForElementToBeRemoved} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {afterEach, describe, expect, it} from 'vitest';
 
@@ -26,7 +26,7 @@ describe('SideMenu', () => {
 
 		await user.click(screen.getByRole('button', {name: 'Свернуть панель'}));
 
-		expect(screen.queryByPlaceholderText('Название доски')).not.toBeInTheDocument();
+		await waitForElementToBeRemoved(() => screen.queryByPlaceholderText('Название доски'));
 
 		await user.click(screen.getByRole('button', {name: 'Новая доска'}));
 
