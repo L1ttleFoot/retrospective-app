@@ -8,5 +8,5 @@ export const reactionItem = style({
 	transition: 'background-color .3s ease',
 	borderRadius: 5,
 
-	selectors: {'&:hover': {backgroundColor: themeVars.hoverBackground}},
+	':hover': {backgroundColor: themeVars.hoverBackground},
 });

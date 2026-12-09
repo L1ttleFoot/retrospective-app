@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 
-import {getBoardHue, getBoardInitials} from './boardBadge';
+import {getBoardInitials} from './boardBadge';
 
 describe('getBoardInitials', () => {
 	it('берёт первые буквы двух слов', () => {
@@ -27,19 +27,5 @@ describe('getBoardInitials', () => {
 
 	it('не разрезает эмодзи пополам', () => {
 		expect(getBoardInitials('🚀')).toBe('🚀');
-	});
-});
-
-describe('getBoardHue', () => {
-	it('детерминирован и лежит в диапазоне 0–359', () => {
-		const hue = getBoardHue('cmmaik6tx000004l4j2k6fw7p');
-
-		expect(hue).toBe(getBoardHue('cmmaik6tx000004l4j2k6fw7p'));
-		expect(hue).toBeGreaterThanOrEqual(0);
-		expect(hue).toBeLessThan(360);
-	});
-
-	it('даёт разные оттенки разным id', () => {
-		expect(getBoardHue('abc')).not.toBe(getBoardHue('cba'));
 	});
 });

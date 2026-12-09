@@ -1,29 +1,38 @@
 import {motion} from 'motion/react';
-import styled from 'styled-components';
+import styled, {css} from 'styled-components';
 
-export const BoardsItem = styled(motion.div)<{
-	$isCurrent?: boolean;
-	$collapsed?: boolean;
-	$hue?: number;
-}>`
+export const BoardsItem = styled(motion.div)<{$isCurrent?: boolean; $collapsed?: boolean}>`
+position: relative;
   padding: ${({$collapsed}) => ($collapsed ? '0' : '10px')};
   height: ${({$collapsed}) => ($collapsed ? '44px' : 'auto')};
   width: ${({$collapsed}) => ($collapsed ? '44px' : '100%')};
   display: flex;
   flex-direction: row;
   border-radius: 10px;
-  background: ${({$collapsed, $hue = 0, theme}) =>
-		$collapsed
-			? `hsl(${$hue} ${theme.currentTheme === 'dark' ? '25% 25%' : '45% 88%'})`
-			: theme.backgroundFourth};
-  box-shadow: ${({$collapsed, theme}) =>
-		$collapsed || theme.boxShadow === 'none' ? 'none' : '0 2px 8px rgba(61, 72, 108, 0.16)'};
+  background: ${({theme}) => theme.backgroundFourth};
+  box-shadow: ${({theme}) => (theme.boxShadow === 'none' ? 'none' : '0 2px 8px rgba(61, 72, 108, 0.16)')};
   cursor: pointer;
   align-items: center;
   justify-content: ${({$collapsed}) => ($collapsed ? 'center' : 'flex-start')};
   flex-shrink: 0;
   gap: 5px;
   border: 2px solid ${({$isCurrent, theme}) => ($isCurrent ? `${theme.colors.primary}` : `transparent`)};
+  transition: border-color 0.25s ease-in-out;
+  ${({$collapsed}) =>
+		$collapsed
+			? css`
+					
+					width: 100%;
+					max-width: 44px;
+					min-width: 0;
+					padding: 0;
+					align-self: center;
+					justify-content: center;
+			  `
+			: css`
+					
+					width: 100%;
+			  `}
 
 `;
 
