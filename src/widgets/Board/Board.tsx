@@ -5,6 +5,7 @@ import {useAuth} from '@/store/useAuth';
 import {DropContext} from '@/ui/DND/DropContext';
 import {ErrorState} from '@/ui/ErrorState';
 import {IconButton} from '@/ui/IconButton';
+import {LoadingSpiner} from '@/ui/LoadingSpiner';
 
 import {AddSectionsModal} from '../AddSections';
 import * as style from './Board.css';
@@ -12,12 +13,12 @@ import {BoardSection} from './BoardSection';
 import {updateMessage} from './BoardSection/api';
 import {Message} from './BoardSection/BoardSection.types';
 import {sortMessages} from './BoardSection/sortMessages';
-import {useBoardData} from './useBoardData';
-import {useBoardEvents} from './useBoardEvents';
-import {useBoardId} from './useBoardId';
+import {useBoardData} from './hooks/useBoardData';
+import {useBoardEvents} from './hooks/useBoardEvents';
+import {useBoardId} from './hooks/useBoardId';
 
 export const Board = () => {
-	const {sectionsData, isLoading, error} = useBoardData();
+	const {sectionsData, isPending, error} = useBoardData();
 
 	const {isAuth} = useAuth();
 
@@ -83,21 +84,32 @@ export const Board = () => {
 
 	if (!currentBoardId) {
 		return (
-			<div className={style.emptyBoard}>
-				{isAuth
-					? 'Выберите обсуждение из списка или создайте новое'
-					: 'Для продолжения авторизуйтесь'}
+			<div className={style.board}>
+				{isAuth ? 'Выберите доску из списка или создайте новую' : 'Для продолжения авторизуйтесь'}
 			</div>
 		);
 	}
 
-	if (error) return <ErrorState error={error} />;
+	if (error)
+		return (
+			<div className={style.board}>
+				<ErrorState error={error} />
+			</div>
+		);
+
+	if (isPending) {
+		return (
+			<div className={style.board}>
+				<LoadingSpiner text="Загружаем доску" />
+			</div>
+		);
+	}
 
 	const sections = sectionsData?.sections ?? [];
 
-	if (!sections.length && !isLoading) {
+	if (!sections.length) {
 		return (
-			<div className={style.emptyBoard}>
+			<div className={style.board}>
 				<div className={style.boardTitle}>{sectionsData?.boardTitle}</div>
 				{isAuth && <AddSectionsModal />}
 			</div>
@@ -108,7 +120,7 @@ export const Board = () => {
 		<DropContext.Provider value={handleDrop}>
 			<div className={style.board}>
 				<div className={style.boardBar}>
-					<div className={style.boardTitle}>{sectionsData.boardTitle}</div>
+					<div className={style.boardTitle}>{sectionsData?.boardTitle}</div>
 					{isAuth && (
 						<div className={style.boardControls}>
 							<IconButton size="small" aria-label="Редактировать">
@@ -121,7 +133,7 @@ export const Board = () => {
 					)}
 				</div>
 				<div className={style.sections}>
-					{sectionsData.sections.map((section) => (
+					{sections.map((section) => (
 						<BoardSection key={section.id} {...section} />
 					))}
 				</div>

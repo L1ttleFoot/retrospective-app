@@ -1,6 +1,6 @@
 import {ChangeEvent} from 'react';
 
-import * as Styled from './Tab.styled';
+import * as style from './Tab.css';
 
 type TabProps = {
 	label: string;
@@ -13,19 +13,19 @@ type TabProps = {
 
 export const Tab = ({value, name, checked, disabled, onChange, label}: TabProps) => {
 	return (
-		<Styled.TabWrapper>
-			<Styled.TabLabel disabled={disabled}>
-				<Styled.TabInput
+		<div className={style.tabWrapper}>
+			<label className={style.tabLabel({disabled})}>
+				<input
+					className={style.tabInput}
+					type="radio"
 					name={name}
 					value={value}
 					checked={checked}
 					onChange={onChange}
 					disabled={disabled}
 				/>
-				<Styled.TabStyled checked={checked} disabled={disabled}>
-					{<span>{label}</span>}
-				</Styled.TabStyled>
-			</Styled.TabLabel>
-		</Styled.TabWrapper>
+				<span className={style.tabStyled({checked})}>{<span>{label}</span>}</span>
+			</label>
+		</div>
 	);
 };

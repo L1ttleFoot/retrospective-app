@@ -1,4 +1,5 @@
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import {MotionConfig} from 'motion/react';
 import {BrowserRouter} from 'react-router-dom';
 
 import ErrorBoundary from '@/src/shared/ErrorBoundary/ErrorBoundary';
@@ -45,16 +46,18 @@ export function App() {
 
 	return (
 		<ThemeProvider theme={{...theme, ...themePalette, currentTheme}}>
-			<QueryClientProvider client={queryClient}>
-				<ToastsContainer />
-				<ErrorBoundary>
-					<BrowserRouter>
-						<AuthInit>
-							<Router />
-						</AuthInit>
-					</BrowserRouter>
-				</ErrorBoundary>
-			</QueryClientProvider>
+			<MotionConfig reducedMotion="user">
+				<QueryClientProvider client={queryClient}>
+					<ToastsContainer />
+					<ErrorBoundary>
+						<BrowserRouter>
+							<AuthInit>
+								<Router />
+							</AuthInit>
+						</BrowserRouter>
+					</ErrorBoundary>
+				</QueryClientProvider>
+			</MotionConfig>
 		</ThemeProvider>
 	);
 }

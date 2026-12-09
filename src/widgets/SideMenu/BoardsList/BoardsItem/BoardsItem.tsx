@@ -1,22 +1,25 @@
-import {SpringValue} from '@react-spring/web';
+import {autoUpdate, flip, offset, shift, useFloating} from '@floating-ui/react-dom';
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {ClipboardCheck, Copy, X} from 'lucide-react';
+import {useEffect, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 
 import {useCopy} from '@/hooks/useCopy';
 import {Board} from '@/src/widgets/Board/Board.types';
-import {useBoardId} from '@/src/widgets/Board/useBoardId';
+import {useBoardId} from '@/src/widgets/Board/hooks/useBoardId';
 import {IconButton} from '@/ui/IconButton';
+import {Portal} from '@/ui/Portal';
 import {Spacer} from '@/ui/Spacer';
 import {formatDate} from '@/utils/dateUtils';
 
 import {deleteBoard} from '../../api';
 import * as Styled from './BoardsItem.styled';
+import {getBoardHue, getBoardInitials} from './boardBadge';
 
-type BoardItem = {item: Board; setCurrent: () => void; style: Record<string, SpringValue>};
+type BoardItem = {item: Board; setCurrent: () => void; collapsed?: boolean};
 
 export const BoardsItem = (props: BoardItem) => {
-	const {item, setCurrent, style} = props;
+	const {item, setCurrent, collapsed = false} = props;
 
 	const queryClient = useQueryClient();
 
@@ -25,6 +28,23 @@ export const BoardsItem = (props: BoardItem) => {
 	const currentBoardId = useBoardId();
 
 	const {copy, copied} = useCopy();
+
+	const [hovered, setHovered] = useState(false);
+
+	const {refs, floatingStyles, update} = useFloating({
+		open: hovered,
+		placement: 'right',
+		strategy: 'fixed',
+		middleware: [offset(8), flip(), shift({padding: 8})],
+	});
+
+	useEffect(() => {
+		const {reference, floating} = refs;
+
+		if (!reference.current || !floating.current) return;
+
+		return autoUpdate(reference.current, floating.current, update);
+	}, [refs, update]);
 
 	const {mutate} = useMutation({
 		mutationFn: deleteBoard,
@@ -59,19 +79,72 @@ export const BoardsItem = (props: BoardItem) => {
 		}
 	};
 
+	const handleSelect = () => {
+		setHovered(false);
+		setCurrent();
+	};
+
+	const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+		if (e.key !== 'Enter' && e.key !== ' ') return;
+
+		e.preventDefault();
+		handleSelect();
+	};
+
 	return (
-		<Styled.BoardsItem style={style} onClick={setCurrent} $isCurrent={item.id === currentBoardId}>
-			<Styled.Info>
-				<Styled.Label>{item.title}</Styled.Label>
-				<Styled.CreatedDate>{formatDate(item.createdAt)}</Styled.CreatedDate>
-			</Styled.Info>
-			<Spacer />
-			<IconButton size="verySmall" onClick={() => copy(window.location.href)} withTheme={true}>
-				{copied ? <ClipboardCheck /> : <Copy />}
-			</IconButton>
-			<IconButton size="small" onClick={(e) => handleDelete(e)} withTheme={true}>
-				<X />
-			</IconButton>
+		<Styled.BoardsItem
+			ref={refs.setReference}
+			initial={{x: '-20rem', opacity: 0}}
+			animate={{x: 0, opacity: 1}}
+			exit={{x: '-20rem', opacity: 0}}
+			onClick={handleSelect}
+			onMouseEnter={() => {
+				if (collapsed) setHovered(true);
+			}}
+			onMouseLeave={() => setHovered(false)}
+			onKeyDown={collapsed ? handleKeyDown : undefined}
+			role={collapsed ? 'button' : undefined}
+			tabIndex={collapsed ? 0 : undefined}
+			aria-label={collapsed ? item.title : undefined}
+			$isCurrent={item.id === currentBoardId}
+			$collapsed={collapsed}
+			$hue={getBoardHue(item.id)}
+		>
+			{collapsed ? (
+				<Styled.Initials>{getBoardInitials(item.title)}</Styled.Initials>
+			) : (
+				<>
+					<Styled.Info>
+						<Styled.Label>{item.title}</Styled.Label>
+						<Styled.CreatedDate>{formatDate(item.createdAt)}</Styled.CreatedDate>
+					</Styled.Info>
+					<Spacer />
+					<IconButton
+						size="verySmall"
+						aria-label="Копировать ссылку"
+						onClick={() => copy(window.location.href)}
+						withTheme={true}
+					>
+						{copied ? <ClipboardCheck /> : <Copy />}
+					</IconButton>
+					<IconButton
+						size="small"
+						aria-label="Удалить доску"
+						onClick={(e) => handleDelete(e)}
+						withTheme={true}
+					>
+						<X />
+					</IconButton>
+				</>
+			)}
+			<Portal>
+				{hovered && collapsed && (
+					<Styled.Tooltip ref={refs.setFloating} style={floatingStyles} role="tooltip">
+						{item.title ? `${item.title} • ` : ''}
+						{formatDate(item.createdAt)}
+					</Styled.Tooltip>
+				)}
+			</Portal>
 		</Styled.BoardsItem>
 	);
 };

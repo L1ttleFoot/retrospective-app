@@ -1,14 +1,12 @@
-import {useTransition} from '@react-spring/web';
+import {AnimatePresence} from 'motion/react';
 import {createSearchParams, useNavigate} from 'react-router-dom';
 
-import {Board} from '@/src/widgets/Board/Board.types';
-
-import {useBoardId} from '../../Board/useBoardId';
+import {useBoardId} from '../../Board/hooks/useBoardId';
 import {BoardsItem} from './BoardsItem';
-import * as Styled from './BoardsList.styled';
+import * as styles from './BoardsList.css';
 import {useBoardData} from './useBoardsData';
 
-export const BoardsList = () => {
+export const BoardsList = ({collapsed = false}: {collapsed?: boolean}) => {
 	const {boardsData} = useBoardData();
 
 	const navigate = useNavigate();
@@ -21,24 +19,18 @@ export const BoardsList = () => {
 		navigate({pathname: '/', search: createSearchParams({id: id ?? ''}).toString()});
 	};
 
-	const transitions = useTransition(boardsData?.boards ?? [], {
-		key: (item: Board) => item.id,
-		from: {x: '-20rem', opacity: 0},
-		enter: {x: '0rem', opacity: 1},
-		leave: {x: '-20rem', opacity: 0},
-		config: {duration: 300},
-	});
-
 	return (
-		<Styled.BoardsList>
-			{transitions((style, item) => (
-				<BoardsItem
-					key={item.id}
-					setCurrent={() => setCurrent(item.id)}
-					style={style}
-					item={item}
-				/>
-			))}
-		</Styled.BoardsList>
+		<div className={styles.boardsList}>
+			<AnimatePresence>
+				{(boardsData?.boards ?? []).map((item) => (
+					<BoardsItem
+						key={item.id}
+						setCurrent={() => setCurrent(item.id)}
+						item={item}
+						collapsed={collapsed}
+					/>
+				))}
+			</AnimatePresence>
+		</div>
 	);
 };

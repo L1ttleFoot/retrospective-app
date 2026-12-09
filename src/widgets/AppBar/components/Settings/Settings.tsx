@@ -8,7 +8,7 @@ import {IconButton} from '@/ui/IconButton';
 import {Portal} from '@/ui/Portal';
 import {ToggleButton} from '@/ui/ToggleButton';
 
-import * as Styled from './Settings.styled';
+import * as style from './Settings.css';
 
 export const Settings = () => {
 	const {open, toggleOpen, handleClose} = useModal();
@@ -31,7 +31,8 @@ export const Settings = () => {
 			{open && (
 				<Portal portalId="modal-root">
 					<Backdrop onClose={handleClose} isTransparent>
-						<Styled.Modal
+						<div
+							className={style.modal}
 							ref={refs.setFloating}
 							style={{position: strategy, top: y ?? 0, left: x ?? 0}}
 						>
@@ -40,7 +41,7 @@ export const Settings = () => {
 								onToggle={toggleTheme}
 								aria-label="theme"
 							></ToggleButton>
-						</Styled.Modal>
+						</div>
 					</Backdrop>
 				</Portal>
 			)}

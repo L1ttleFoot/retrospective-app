@@ -1,6 +1,7 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {Trash2} from 'lucide-react';
 
+import {toasts} from '@/store/useToasts';
 import {IconButton} from '@/ui/IconButton';
 
 import {deleteMessage} from '../../api';
@@ -26,9 +27,9 @@ export const DeleteMessage = ({messageId, sectionId}: DeleteMessageProps) => {
 
 			return {previousData, sectionId};
 		},
-		onError: (error, _, context) => {
+		onError: (_error, _, context) => {
 			queryClient.setQueryData(['messages', context?.sectionId], context?.previousData);
-			console.error('Failed to delete message:', error);
+			toasts.error('Не удалось удалить сообщение');
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({queryKey: ['messages', sectionId]});

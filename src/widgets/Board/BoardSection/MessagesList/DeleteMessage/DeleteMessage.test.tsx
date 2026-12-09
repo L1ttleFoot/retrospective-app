@@ -3,9 +3,10 @@ import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {HttpResponse, http} from 'msw';
 import {useState} from 'react';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {beforeEach, describe, expect, it} from 'vitest';
 
 import {server} from '@/src/mocks/node';
+import {useToast} from '@/store/useToasts';
 import {render} from '@/utils/testUtils';
 
 import {Message} from '../../BoardSection.types';
@@ -55,17 +56,13 @@ describe('DeleteMessage', () => {
 
 	beforeEach(() => {
 		requestedPaths = [];
+		useToast.setState({toasts: []});
 		server.use(
 			http.delete('*/api/messages/:messageId', ({request}) => {
 				requestedPaths.push(new URL(request.url).pathname);
 				return HttpResponse.json({});
 			}),
 		);
-		vi.spyOn(console, 'error').mockImplementation(() => {});
-	});
-
-	afterEach(() => {
-		vi.restoreAllMocks();
 	});
 
 	it('отображает кнопку удаления с подписью для доступности', () => {
@@ -103,7 +100,7 @@ describe('DeleteMessage', () => {
 		expect(getCachedIds()).toEqual([MESSAGE_ID, 'msg-2']);
 	});
 
-	it('при ошибке сервера возвращает сообщение в кэш и логирует ошибку', async () => {
+	it('при ошибке сервера возвращает сообщение в кэш и показывает тост', async () => {
 		server.use(
 			http.delete('*/api/messages/:messageId', () =>
 				HttpResponse.json({message: 'boom'}, {status: 500}),
@@ -114,7 +111,11 @@ describe('DeleteMessage', () => {
 
 		await user.click(screen.getByRole('button', {name: 'delete message'}));
 
-		await waitFor(() => expect(console.error).toHaveBeenCalled());
+		await waitFor(() =>
+			expect(useToast.getState().toasts).toEqual([
+				expect.objectContaining({toastType: 'error', message: 'Не удалось удалить сообщение'}),
+			]),
+		);
 		await waitFor(() => expect(getCachedIds()).toEqual([MESSAGE_ID, 'msg-2']));
 	});
 });

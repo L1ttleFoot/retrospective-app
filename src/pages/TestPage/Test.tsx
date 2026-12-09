@@ -4,7 +4,7 @@ import {Chart} from '@/src/pages/TestPage/Chart';
 import {AppBar} from '@/src/widgets/AppBar';
 
 import {DebouncePlace} from './DebouncePlace';
-import * as Styled from './TestPage.styled';
+import * as style from './TestPage.css';
 import {ThrottlePlace} from './ThrottlePlace';
 
 const useResizeObserver = (): [
@@ -51,17 +51,17 @@ export const Test = () => {
 	const [ref, dimensions] = useResizeObserver();
 
 	return (
-		<Styled.Wrapper>
+		<div className={style.wrapper}>
 			<AppBar />
-			<Styled.Template>
-				<Styled.ChartWrapper ref={ref}>
+			<div className={style.template}>
+				<div className={style.chartWrapper} ref={ref}>
 					<Chart data={data} dimensions={dimensions} />
-				</Styled.ChartWrapper>
-			</Styled.Template>
+				</div>
+			</div>
 			<div style={{display: 'flex', gap: 20}}>
 				<DebouncePlace />
 				<ThrottlePlace />
 			</div>
-		</Styled.Wrapper>
+		</div>
 	);
 };

@@ -14,6 +14,7 @@ export const boardTitle = style({
 export const boardControls = style({display: 'flex', gap: '10px'});
 
 export const board = style({
+	flex: 1,
 	padding: '20px',
 	width: '100%',
 	height: '100%',
@@ -25,18 +26,6 @@ export const board = style({
 	background: themeVars.backgroundSecond,
 	boxShadow: themeVars.boxShadow,
 	position: 'relative',
-});
-
-export const emptyBoard = style({
-	padding: '20px',
-	width: '100%',
-	height: '100%',
-	display: 'flex',
-	flexDirection: 'column',
-	alignItems: 'center',
-	borderRadius: '10px',
-	background: themeVars.backgroundSecond,
-	boxShadow: themeVars.boxShadow,
 });
 
 export const sections = style({

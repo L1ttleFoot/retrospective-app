@@ -85,7 +85,6 @@ describe('AddSections (один столбец)', () => {
 		const titleInput = screen.getByPlaceholderText('Название шаблона');
 		const saveBtn = screen.getByRole('button', {name: 'Сохранить'});
 
-		// Пустое название не должно отправлять запрос
 		fireEvent.click(saveBtn);
 		await waitFor(() => {
 			expect(postedBody).toBeNull();

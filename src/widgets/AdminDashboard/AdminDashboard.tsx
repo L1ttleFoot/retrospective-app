@@ -5,7 +5,7 @@ import {Input} from '@/ui/Input';
 import {Tab} from '@/ui/Tab/Tab';
 import {Table, TableProps} from '@/ui/Table/Table';
 
-import * as Styled from './AdminDashboard.styled';
+import * as style from './AdminDashboard.css';
 import {CreateReaction} from './CreateReaction';
 import {useAdminDashboard} from './useAdminDashboard';
 
@@ -25,10 +25,10 @@ export const AdminDashboard = () => {
 	] as const;
 
 	return (
-		<Styled.AdminDashboard>
-			<Styled.DashboarHeader>Admin Dashboard</Styled.DashboarHeader>
-			<Styled.DashboardBody>
-				<Styled.Tabs>
+		<div className={style.adminDashboard}>
+			<div className={style.dashboardHeader}>Admin Dashboard</div>
+			<div className={style.dashboardBody}>
+				<div className={style.tabs}>
 					{tabs.map((tab) => (
 						<Tab
 							key={tab.value}
@@ -39,31 +39,31 @@ export const AdminDashboard = () => {
 							onChange={handleChange}
 						/>
 					))}
-				</Styled.Tabs>
+				</div>
 				{data && <Table data={data as unknown as TableProps['data']} />}
-			</Styled.DashboardBody>
+			</div>
 
 			{model === 'role' && (
-				<Styled.CreateWrapper>
+				<div className={style.createWrapper}>
 					<h3>Создать роль</h3>
-					<Styled.CreateActions>
+					<div className={style.createActions}>
 						<Input />
 						<Button>Создать</Button>
-					</Styled.CreateActions>
-				</Styled.CreateWrapper>
+					</div>
+				</div>
 			)}
 			{model === 'user' && (
-				<Styled.CreateWrapper>
+				<div className={style.createWrapper}>
 					<h3>Создать пользователя</h3>
-					<Styled.CreateActions>
+					<div className={style.createActions}>
 						<Input />
 						<Input />
 						<Input />
 						<Button>Создать</Button>
-					</Styled.CreateActions>
-				</Styled.CreateWrapper>
+					</div>
+				</div>
 			)}
 			{model === 'reaction' && <CreateReaction />}
-		</Styled.AdminDashboard>
+		</div>
 	);
 };

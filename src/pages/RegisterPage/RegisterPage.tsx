@@ -8,7 +8,7 @@ import {Button} from '@/ui/Button';
 import {Input} from '@/ui/Input';
 import {TextLink} from '@/ui/TextLink/TextLink';
 
-import * as Styled from './RegisterPage.styled';
+import * as style from './RegisterPage.css';
 
 type RegisterInputs = {username: string; password: string; confirmPassword: string};
 
@@ -47,9 +47,9 @@ export const RegisterPage = () => {
 	};
 
 	return (
-		<Styled.Wrapper>
-			<Styled.FormWrapper>
-				<Styled.Form onSubmit={handleSubmit(onSubmit)}>
+		<div className={style.wrapper}>
+			<div className={style.formWrapper}>
+				<form className={style.form} onSubmit={handleSubmit(onSubmit)}>
 					<Input
 						id="login"
 						required
@@ -76,20 +76,22 @@ export const RegisterPage = () => {
 						type="password"
 					/>
 
-					{error && <Styled.ErrorMessage>{error.error}</Styled.ErrorMessage>}
+					{error && <div className={style.errorMessage}>{error.error}</div>}
 					{!!errorsMessages.length &&
 						errorsMessages.map((error) => (
-							<Styled.ErrorMessage key={error.message}>{error.message}</Styled.ErrorMessage>
+							<div className={style.errorMessage} key={error.message}>
+								{error.message}
+							</div>
 						))}
 					<Button type="submit" disabled={!isValid}>
 						Создать аккаунт
 					</Button>
-				</Styled.Form>
+				</form>
 
-				<Styled.Footer>
+				<div className={style.footer}>
 					Уже есть аккаунт? <TextLink to={'/login'}>Войти</TextLink>
-				</Styled.Footer>
-			</Styled.FormWrapper>
-		</Styled.Wrapper>
+				</div>
+			</div>
+		</div>
 	);
 };

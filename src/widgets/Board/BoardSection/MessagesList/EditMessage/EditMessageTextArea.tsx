@@ -1,9 +1,11 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {ChangeEvent, useState} from 'react';
 
+import {toasts} from '@/store/useToasts';
+
 import {updateMessage} from '../../api';
 import {Message} from '../../BoardSection.types';
-import * as Styled from './EditMessage.styled';
+import * as style from './EditMessage.css';
 
 type EditMessageTextAreaProps = {
 	text: Message['text'];
@@ -39,9 +41,9 @@ export const EditMessageTextArea = ({
 
 			return {previousData, sectionId};
 		},
-		onError: (error, _, context) => {
+		onError: (_error, _, context) => {
 			queryClient.setQueryData(['messages', context?.sectionId], context?.previousData);
-			console.error('Failed to delete message:', error);
+			toasts.error('Не удалось сохранить сообщение');
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({queryKey: ['messages', sectionId]});
@@ -70,7 +72,8 @@ export const EditMessageTextArea = ({
 	const handleBlur = () => sendMessage();
 
 	return (
-		<Styled.TextArea
+		<textarea
+			className={style.textArea}
 			autoFocus
 			value={editedText}
 			onChange={handleChange}
