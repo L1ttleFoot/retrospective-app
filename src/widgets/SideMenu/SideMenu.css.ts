@@ -40,7 +40,7 @@ export const scrollArea = recipe({
 				scrollbarWidth: 'none',
 				selectors: {'&::-webkit-scrollbar': {width: 0, height: 0}},
 			},
-			false: {width: '260px'},
+			false: {width: '260px', padding: 10},
 		},
 	},
 

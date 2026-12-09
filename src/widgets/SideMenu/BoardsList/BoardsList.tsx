@@ -30,7 +30,7 @@ export const BoardsList = ({collapsed = false}: {collapsed?: boolean}) => {
 	});
 
 	return (
-		<div className={styles.boardsList({collapsed})}>
+		<div className={styles.boardsList}>
 			{transitions((style, item) => (
 				<BoardsItem
 					key={item.id}
