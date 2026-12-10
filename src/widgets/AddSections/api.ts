@@ -1,18 +1,11 @@
 import {BASE_URL} from '@/consts/api';
 import api from '@/src/api/axios';
 
-import {Section} from '../Board/BoardSection/BoardSection.types';
 import {Template, TemplateSection} from './AddSections.types';
 import {SectionsForm} from './CreateSections/CreateSections';
 
-export type createSectionsResponse = {boardTitle: string; sections: Section[]};
-
 export const createSections = async ({sections}: SectionsForm) => {
-	const response = await api.post<createSectionsResponse>(
-		`${BASE_URL}/api/sections`,
-		{sections},
-		{withCredentials: true},
-	);
+	const response = await api.post(`${BASE_URL}/api/sections`, {sections}, {withCredentials: true});
 
 	return response.data;
 };

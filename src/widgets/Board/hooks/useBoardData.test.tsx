@@ -31,10 +31,10 @@ describe('useBoardData', () => {
 	it('запрашивает секции текущей доски и возвращает их', async () => {
 		const requested: string[] = [];
 		server.use(
-			http.get('*/api/boards/:boardId/sections', ({request, params}) => {
+			http.get('*/api/boards/:boardId', ({request, params}) => {
 				requested.push(new URL(request.url).pathname);
 				return HttpResponse.json({
-					boardTitle: `Board ${params.boardId}`,
+					title: `Board ${params.boardId}`,
 					sections: [{id: `${params.boardId}-s1`, title: 'Good'}],
 				});
 			}),
@@ -44,25 +44,25 @@ describe('useBoardData', () => {
 
 		const {result} = renderHook(() => useBoardData(), {wrapper});
 
-		expect(result.current.sectionsData).toBeUndefined();
+		expect(result.current.boardData).toBeUndefined();
 		expect(result.current.isPending).toBe(true);
 
 		await waitFor(() =>
-			expect(result.current.sectionsData).toEqual({
-				boardTitle: 'Board b1',
+			expect(result.current.boardData).toEqual({
+				title: 'Board b1',
 				sections: [{id: 'b1-s1', title: 'Good'}],
 			}),
 		);
 		expect(result.current.isPending).toBe(false);
 		expect(result.current.error).toBeNull();
-		expect(requested).toEqual([expect.stringMatching(/\/api\/boards\/b1\/sections$/)]);
-		expect(queryClient.getQueryCache().find({queryKey: ['sections', 'b1']})).toBeDefined();
+		expect(requested).toEqual([expect.stringMatching(/\/api\/boards\/b1$/)]);
+		expect(queryClient.getQueryCache().find({queryKey: ['board', 'b1']})).toBeDefined();
 	});
 
 	it('не отправляет запрос при пустом currentBoardId (enabled: false)', async () => {
 		let calls = 0;
 		server.use(
-			http.get('*/api/boards/:boardId/sections', () => {
+			http.get('*/api/boards/:boardId', () => {
 				calls++;
 				return HttpResponse.json({sections: []});
 			}),
@@ -74,16 +74,16 @@ describe('useBoardData', () => {
 		await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
 
 		expect(calls).toBe(0);
-		expect(result.current.sectionsData).toBeUndefined();
+		expect(result.current.boardData).toBeUndefined();
 	});
 
 	it('при смене currentBoardId в store запрашивает секции новой доски', async () => {
 		const requested: string[] = [];
 		server.use(
-			http.get('*/api/boards/:boardId/sections', ({request, params}) => {
+			http.get('*/api/boards/:boardId', ({request, params}) => {
 				requested.push(new URL(request.url).pathname);
 				return HttpResponse.json({
-					boardTitle: `Board ${params.boardId}`,
+					title: `Board ${params.boardId}`,
 					sections: [{id: `${params.boardId}-s1`}],
 				});
 			}),
@@ -93,10 +93,7 @@ describe('useBoardData', () => {
 		const {result} = renderHook(() => useBoardData(), {wrapper});
 
 		await waitFor(() =>
-			expect(result.current.sectionsData).toEqual({
-				boardTitle: 'Board b1',
-				sections: [{id: 'b1-s1'}],
-			}),
+			expect(result.current.boardData).toEqual({title: 'Board b1', sections: [{id: 'b1-s1'}]}),
 		);
 
 		act(() => {
@@ -105,20 +102,15 @@ describe('useBoardData', () => {
 		});
 
 		await waitFor(() =>
-			expect(result.current.sectionsData).toEqual({
-				boardTitle: 'Board b2',
-				sections: [{id: 'b2-s1'}],
-			}),
+			expect(result.current.boardData).toEqual({title: 'Board b2', sections: [{id: 'b2-s1'}]}),
 		);
 		expect(requested).toHaveLength(2);
-		expect(requested[1]).toMatch(/\/api\/boards\/b2\/sections$/);
+		expect(requested[1]).toMatch(/\/api\/boards\/b2$/);
 	});
 
 	it('при ошибке сервера возвращает error и не отдаёт данные', async () => {
 		server.use(
-			http.get('*/api/boards/:boardId/sections', () =>
-				HttpResponse.json({message: 'boom'}, {status: 500}),
-			),
+			http.get('*/api/boards/:boardId', () => HttpResponse.json({message: 'boom'}, {status: 500})),
 		);
 		setBoardId('b1');
 		const {wrapper} = createWrapper();
@@ -128,14 +120,12 @@ describe('useBoardData', () => {
 		await waitFor(() => expect(result.current.error).not.toBeNull());
 		expect((result.current.error as AxiosError).response?.status).toBe(500);
 		expect(result.current.isPending).toBe(false);
-		expect(result.current.sectionsData).toBeUndefined();
+		expect(result.current.boardData).toBeUndefined();
 	});
 
 	it('не переводит закешированную пустую доску в pending при повторном входе', async () => {
 		server.use(
-			http.get('*/api/boards/:boardId/sections', () =>
-				HttpResponse.json({boardTitle: 'Empty', sections: []}),
-			),
+			http.get('*/api/boards/:boardId', () => HttpResponse.json({title: 'Empty', sections: []})),
 		);
 		setBoardId('b1');
 		const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
@@ -147,11 +137,11 @@ describe('useBoardData', () => {
 
 		const first = renderHook(() => useBoardData(), {wrapper});
 		await waitFor(() => expect(first.result.current.isPending).toBe(false));
-		expect(first.result.current.sectionsData).toEqual({boardTitle: 'Empty', sections: []});
+		expect(first.result.current.boardData).toEqual({title: 'Empty', sections: []});
 		first.unmount();
 
 		const second = renderHook(() => useBoardData(), {wrapper});
 		expect(second.result.current.isPending).toBe(false);
-		expect(second.result.current.sectionsData).toEqual({boardTitle: 'Empty', sections: []});
+		expect(second.result.current.boardData).toEqual({title: 'Empty', sections: []});
 	});
 });

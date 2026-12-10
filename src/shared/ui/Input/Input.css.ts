@@ -7,8 +7,12 @@ export const inputWrapper = style({
 	position: 'relative',
 	width: '100%',
 	display: 'flex',
-	alignItems: 'center',
+	flexDirection: 'column',
+	alignItems: 'stretch',
+	gap: 4,
 });
+
+export const control = style({position: 'relative', width: '100%'});
 
 export const input = recipe({
 	base: {
@@ -19,7 +23,7 @@ export const input = recipe({
 		fontSize: 16,
 		lineHeight: 1.28,
 		boxSizing: 'border-box',
-		backgroundColor: 'transparent',
+		backgroundColor: themeVars.backgroundThird,
 		borderRadius: 10,
 		borderWidth: 2,
 		borderStyle: 'solid',
@@ -33,17 +37,28 @@ export const input = recipe({
 		},
 	},
 
-	variants: {error: {true: {borderColor: themeVars.colors.error}}},
+	variants: {
+		error: {
+			true: {
+				borderColor: themeVars.colors.error,
+				selectors: {'&:focus': {borderColor: themeVars.colors.error}},
+			},
+		},
+		withAddon: {true: {paddingRight: 44}},
+	},
 
-	defaultVariants: {error: false},
+	defaultVariants: {error: false, withAddon: false},
 });
 
-export const label = style({
+export const rightSlot = style({
 	position: 'absolute',
 	top: '50%',
-	left: 10,
+	right: 8,
 	transform: 'translateY(-50%)',
-	transition: 'all 0.3s ease',
-	pointerEvents: 'none',
-	color: '#aaa',
+	display: 'flex',
+	alignItems: 'center',
 });
+
+export const label = style({fontSize: 13, color: themeVars.colorSecond});
+
+export const errorText = style({fontSize: 12, lineHeight: 1.3, color: themeVars.colors.error});

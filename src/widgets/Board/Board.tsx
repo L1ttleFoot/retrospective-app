@@ -1,14 +1,15 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
-import {EditIcon, FileText} from 'lucide-react';
 
+import {ROUTES} from '@/consts/routes';
 import {useAuth} from '@/store/useAuth';
 import {DropContext} from '@/ui/DND/DropContext';
 import {ErrorState} from '@/ui/ErrorState';
-import {IconButton} from '@/ui/IconButton';
 import {LoadingSpiner} from '@/ui/LoadingSpiner';
+import {TextLink} from '@/ui/TextLink/TextLink';
 
 import {AddSectionsModal} from '../AddSections';
 import * as style from './Board.css';
+import {BoardBar} from './BoardBar';
 import {BoardSection} from './BoardSection';
 import {updateMessage} from './BoardSection/api';
 import {Message} from './BoardSection/BoardSection.types';
@@ -18,7 +19,7 @@ import {useBoardEvents} from './hooks/useBoardEvents';
 import {useBoardId} from './hooks/useBoardId';
 
 export const Board = () => {
-	const {sectionsData, isPending, error} = useBoardData();
+	const {boardData, isPending, error} = useBoardData();
 
 	const {isAuth} = useAuth();
 
@@ -85,7 +86,14 @@ export const Board = () => {
 	if (!currentBoardId) {
 		return (
 			<div className={style.board}>
-				{isAuth ? 'Выберите доску из списка или создайте новую' : 'Для продолжения авторизуйтесь'}
+				<div className={style.emptyState}>
+					<p className={style.emptyText}>
+						{isAuth
+							? 'Выберите доску из списка слева или создайте новую.'
+							: 'Чтобы создавать доски, войдите в аккаунт.'}
+					</p>
+					{!isAuth && <TextLink to={ROUTES.LOGIN}>Войти</TextLink>}
+				</div>
 			</div>
 		);
 	}
@@ -105,13 +113,15 @@ export const Board = () => {
 		);
 	}
 
-	const sections = sectionsData?.sections ?? [];
+	if (!boardData) return null;
+
+	const sections = boardData.sections;
 
 	if (!sections.length) {
 		return (
 			<div className={style.board}>
-				<div className={style.boardTitle}>{sectionsData?.boardTitle}</div>
-				{isAuth && <AddSectionsModal />}
+				<BoardBar board={boardData} />
+				<div className={style.emptyState}>{isAuth && <AddSectionsModal />}</div>
 			</div>
 		);
 	}
@@ -119,22 +129,10 @@ export const Board = () => {
 	return (
 		<DropContext.Provider value={handleDrop}>
 			<div className={style.board}>
-				<div className={style.boardBar}>
-					<div className={style.boardTitle}>{sectionsData?.boardTitle}</div>
-					{isAuth && (
-						<div className={style.boardControls}>
-							<IconButton size="small" aria-label="Редактировать">
-								<EditIcon />
-							</IconButton>
-							<IconButton size="small" aria-label="Документ">
-								<FileText />
-							</IconButton>
-						</div>
-					)}
-				</div>
+				<BoardBar board={boardData} />
 				<div className={style.sections}>
 					{sections.map((section) => (
-						<BoardSection key={section.id} {...section} />
+						<BoardSection key={section.id} {...section} isLocked={boardData.isLocked} />
 					))}
 				</div>
 			</div>

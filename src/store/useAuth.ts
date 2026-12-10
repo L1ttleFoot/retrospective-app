@@ -22,7 +22,7 @@ export const useAuth = create<AuthStore>()((set) => ({
 	setUserData: (userData) => set(() => ({userData, isAuth: !!userData})),
 	logout: async () => {
 		try {
-			await authClient.post('/api/auth/logout');
+			await authClient.get('/api/auth/logout');
 		} catch (error) {
 			console.error('Failed to logout', error);
 		} finally {

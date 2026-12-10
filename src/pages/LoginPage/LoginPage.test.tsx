@@ -12,7 +12,7 @@ import {render} from '@/utils/testUtils';
 import {LoginPage} from './LoginPage';
 
 const USER = {id: '1', username: 'ivan', token: 'token-123', roles: [], isGuest: false};
-const ERROR_TEXT = 'Неправильно введена почта или пароль';
+const ERROR_TEXT = 'Неверный логин или пароль';
 
 type UserEvent = ReturnType<typeof userEvent.setup>;
 
@@ -26,8 +26,8 @@ const renderLogin = () =>
 	);
 
 const fillForm = async (user: UserEvent, username = 'ivan', password = 'secret') => {
-	await user.type(screen.getByPlaceholderText('Логин'), username);
-	await user.type(screen.getByPlaceholderText('Пароль'), password);
+	await user.type(screen.getByLabelText('Логин'), username);
+	await user.type(screen.getByLabelText('Пароль'), password);
 };
 
 const submitForm = async (user: UserEvent) => {
@@ -55,20 +55,20 @@ describe('LoginPage', () => {
 	});
 
 	describe('валидация', () => {
-		it('кнопка «Войти» неактивна, пока поля пусты, и текст ошибки не показан', () => {
+		it('кнопка «Войти» активна, пока поля пусты, и текст ошибки не показан', () => {
 			renderLogin();
 
-			expect(screen.getByRole('button', {name: 'Войти'})).toBeDisabled();
+			expect(screen.getByRole('button', {name: 'Войти'})).toBeEnabled();
 			expect(screen.queryByText(ERROR_TEXT)).not.toBeInTheDocument();
 		});
 
-		it('кнопка остается неактивной, если заполнен только логин', async () => {
+		it('кнопка активна, если заполнен только логин', async () => {
 			const user = userEvent.setup();
 			renderLogin();
 
-			await user.type(screen.getByPlaceholderText('Логин'), 'ivan');
+			await user.type(screen.getByLabelText('Логин'), 'ivan');
 
-			expect(screen.getByRole('button', {name: 'Войти'})).toBeDisabled();
+			expect(screen.getByRole('button', {name: 'Войти'})).toBeEnabled();
 		});
 
 		it('кнопка активируется после заполнения логина и пароля', async () => {
@@ -78,6 +78,30 @@ describe('LoginPage', () => {
 			await fillForm(user);
 
 			expect(screen.getByRole('button', {name: 'Войти'})).toBeEnabled();
+		});
+
+		it('при пустой отправке показывает ошибку у каждого поля', async () => {
+			const user = userEvent.setup();
+			renderLogin();
+
+			await user.click(screen.getByRole('button', {name: 'Войти'}));
+
+			expect(await screen.findByText('Введите логин')).toBeInTheDocument();
+			expect(screen.getByText('Введите пароль')).toBeInTheDocument();
+		});
+
+		it('показывает и скрывает пароль', async () => {
+			const user = userEvent.setup();
+			renderLogin();
+
+			const password = screen.getByLabelText('Пароль');
+			expect(password).toHaveAttribute('type', 'password');
+
+			await user.click(screen.getByRole('button', {name: 'Показать пароль'}));
+			expect(password).toHaveAttribute('type', 'text');
+
+			await user.click(screen.getByRole('button', {name: 'Скрыть пароль'}));
+			expect(password).toHaveAttribute('type', 'password');
 		});
 
 		it('не отправляет запрос, если форма невалидна', async () => {
@@ -91,7 +115,7 @@ describe('LoginPage', () => {
 			const user = userEvent.setup();
 			renderLogin();
 
-			await user.type(screen.getByPlaceholderText('Логин'), 'ivan');
+			await user.type(screen.getByLabelText('Логин'), 'ivan');
 			await user.click(screen.getByRole('button', {name: 'Войти'}));
 
 			expect(onLogin).not.toHaveBeenCalled();

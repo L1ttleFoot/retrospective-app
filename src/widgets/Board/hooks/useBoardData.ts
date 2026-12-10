@@ -1,20 +1,20 @@
 import {useQuery} from '@tanstack/react-query';
 
-import {getSections} from '../api';
+import {getBoard} from '../api';
 import {useBoardId} from './useBoardId';
 
 export const useBoardData = () => {
 	const currentBoardId = useBoardId();
 
 	const {
-		data: sectionsData,
+		data: boardData,
 		isPending,
 		error,
 	} = useQuery({
-		queryKey: ['sections', currentBoardId],
-		queryFn: () => getSections(currentBoardId ?? ''),
+		queryKey: ['board', currentBoardId],
+		queryFn: () => getBoard(currentBoardId ?? ''),
 		enabled: !!currentBoardId,
 	});
 
-	return {boardTitle: sectionsData?.boardTitle ?? '', sectionsData, isPending, error};
+	return {boardData, isPending, error};
 };
