@@ -10,7 +10,9 @@ import {Section} from './BoardSection.types';
 import {MessagesList} from './MessagesList';
 import {useMessagesData} from './useMessagesData';
 
-export const BoardSection = ({title, color, id}: Section) => {
+type BoardSectionProps = Section & {isLocked?: boolean};
+
+export const BoardSection = ({title, color, id, isLocked}: BoardSectionProps) => {
 	const [showInput, setShowInput] = useState(false);
 
 	const handleShowInput = (value: boolean) => {
@@ -23,21 +25,23 @@ export const BoardSection = ({title, color, id}: Section) => {
 		<div className={style.boardSection}>
 			<div className={style.boardSectionHeader}>
 				{title}
-				<IconButton
-					onClick={() => setShowInput(true)}
-					size={'small'}
-					color={color}
-					aria-label="add-message"
-				>
-					<CirclePlus />
-				</IconButton>
+				{!isLocked && (
+					<IconButton
+						onClick={() => setShowInput(true)}
+						size={'small'}
+						color={color}
+						aria-label="add-message"
+					>
+						<CirclePlus />
+					</IconButton>
+				)}
 			</div>
 			<DroppableOnDrag dropId={id}>
 				{({isDraggingOver, ...props}) => (
 					<div className={style.boardSectionBody({draggingOver: isDraggingOver})} {...props}>
 						<MessagesList messages={messagesData.messages} color={color} />
 
-						{showInput && (
+						{!isLocked && showInput && (
 							<AddMessage sectionId={id} handleShowInput={handleShowInput} color={color} />
 						)}
 					</div>

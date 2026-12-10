@@ -11,9 +11,10 @@ import {Header} from '@/ui/Header/Header';
 import {IconButton} from '@/ui/IconButton';
 import {Input} from '@/ui/Input';
 
+import {TBoard} from '../../Board/api';
 import {Section} from '../../Board/BoardSection/BoardSection.types';
 import {useBoardId} from '../../Board/hooks/useBoardId';
-import {createSections, createSectionsResponse} from '../api';
+import {createSections} from '../api';
 import {ColorPicker} from '../ColorPicker';
 import {CreateTemplate} from '../SectionsTemplates/CreateTemplate';
 import {useSectionsTemplatesData} from '../SectionsTemplates/useSectionsTemplates';
@@ -60,24 +61,23 @@ export const CreateSections = ({handleClose}: CreateSectionsProps) => {
 	const {mutate} = useMutation({
 		mutationFn: createSections,
 		onMutate: async (variables) => {
-			await queryClient.cancelQueries({queryKey: ['sections', currentBoardId]});
+			await queryClient.cancelQueries({queryKey: ['board', currentBoardId]});
 
-			const previousData = queryClient.getQueryData(['sections', currentBoardId]);
+			const previousData = queryClient.getQueryData(['board', currentBoardId]);
 
-			queryClient.setQueryData(['sections', currentBoardId], (old: createSectionsResponse) => ({
-				boardTitle: old.boardTitle ?? '',
-				sections: variables.sections,
-			}));
+			queryClient.setQueryData(['board', currentBoardId], (old: TBoard | undefined) =>
+				old ? {...old, sections: variables.sections} : old,
+			);
 
 			return {previousData};
 		},
 		onError: (_err, _variables, context) => {
 			if (context?.previousData) {
-				queryClient.setQueryData(['sections', currentBoardId], context.previousData);
+				queryClient.setQueryData(['board', currentBoardId], context.previousData);
 			}
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({queryKey: ['sections', currentBoardId]});
+			queryClient.invalidateQueries({queryKey: ['board', currentBoardId]});
 		},
 	});
 

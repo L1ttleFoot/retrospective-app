@@ -2,17 +2,6 @@ import {style} from '@vanilla-extract/css';
 
 import {themeVars} from '@/src/theme.css';
 
-export const boardBar = style({display: 'flex', justifyContent: 'space-between'});
-
-export const boardTitle = style({
-	textAlign: 'center',
-	fontSize: '22px',
-	height: '27px',
-	alignSelf: 'start',
-});
-
-export const boardControls = style({display: 'flex', gap: '10px'});
-
 export const board = style({
 	flex: 1,
 	padding: '20px',
@@ -34,3 +23,16 @@ export const sections = style({
 	alignItems: 'stretch',
 	flex: '1 1 0',
 });
+
+export const emptyState = style({
+	flex: 1,
+	display: 'flex',
+	flexDirection: 'column',
+	alignItems: 'center',
+	justifyContent: 'center',
+	gap: 12,
+	textAlign: 'center',
+	color: themeVars.colorSecond,
+});
+
+export const emptyText = style({maxWidth: 420, margin: 0});

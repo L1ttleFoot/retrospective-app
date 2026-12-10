@@ -1,13 +1,43 @@
-import {forwardRef} from 'react';
+import {ReactNode, forwardRef} from 'react';
 
 import * as style from './Input.css';
 
-type InputProps = {error?: boolean} & React.InputHTMLAttributes<HTMLInputElement>;
+export type InputProps = {
+	error?: boolean;
+	errorText?: string;
+	label?: string;
+	rightSlot?: ReactNode;
+} & React.InputHTMLAttributes<HTMLInputElement>;
 
-export const Input = forwardRef<HTMLInputElement, InputProps>(({error, ...props}, ref) => {
-	return (
-		<div className={style.inputWrapper}>
-			<input id={props.name} ref={ref} className={style.input({error})} {...props} />
-		</div>
-	);
-});
+export const Input = forwardRef<HTMLInputElement, InputProps>(
+	({error, errorText, label, rightSlot, ...props}, ref) => {
+		const id = props.id ?? props.name;
+		const errorId = id ? `${id}-error` : undefined;
+
+		return (
+			<div className={style.inputWrapper}>
+				{label && (
+					<label className={style.label} htmlFor={id}>
+						{label}
+					</label>
+				)}
+				<div className={style.control}>
+					<input
+						ref={ref}
+						className={style.input({error, withAddon: !!rightSlot})}
+						{...props}
+						id={id}
+						aria-invalid={error || undefined}
+						aria-describedby={errorText ? errorId : undefined}
+					/>
+					{rightSlot && <span className={style.rightSlot}>{rightSlot}</span>}
+				</div>
+				{errorText && (
+					<span className={style.errorText} id={errorId}>
+						{errorText}
+					</span>
+				)}
+			</div>
+		);
+	},
+);

@@ -3,9 +3,11 @@ import {SubmitHandler, useForm} from 'react-hook-form';
 import {Navigate} from 'react-router-dom';
 
 import api from '@/src/api/axios';
+import {AuthLayout} from '@/src/widgets/AuthLayout';
 import {useAuth} from '@/store/useAuth';
 import {Button} from '@/ui/Button';
 import {Input} from '@/ui/Input';
+import {PasswordInput} from '@/ui/PasswordInput';
 import {TextLink} from '@/ui/TextLink/TextLink';
 
 import * as style from './LoginPage.css';
@@ -16,57 +18,67 @@ export const LoginPage = () => {
 	const {
 		register,
 		handleSubmit,
-		formState: {errors, isValid},
+		formState: {errors},
 	} = useForm<Inputs>({mode: 'onChange', defaultValues: {username: '', password: ''}});
 
 	const {isAuth, setUserData} = useAuth();
 
 	const [error, setError] = useState(false);
+	const [isPending, setPending] = useState(false);
 
 	const returnUrl = sessionStorage.getItem('returnUrl') || '/';
 
 	const onSubmit: SubmitHandler<Inputs> = async (data) => {
+		setError(false);
+		setPending(true);
+
 		try {
 			const response = await api.post('/api/auth/login', data, {withCredentials: true});
 			sessionStorage.removeItem('returnUrl');
 			setUserData(response.data);
 		} catch (_e) {
 			setError(true);
+		} finally {
+			setPending(false);
 		}
 	};
 
 	return (
-		<div className={style.wrapper}>
-			<div className={style.formWarpper}>
-				{isAuth && <Navigate to={returnUrl} replace />}
-				<form className={style.form} onSubmit={handleSubmit(onSubmit)}>
-					<Input
-						id="login"
-						required
-						placeholder={'Логин'}
-						error={!!errors.username}
-						{...register('username', {required: true})}
-					/>
-					<Input
-						id="password"
-						required
-						placeholder={'Пароль'}
-						error={!!errors.password}
-						type="password"
-						{...register('password', {required: true})}
-					/>
+		<AuthLayout>
+			{isAuth && <Navigate to={returnUrl} replace />}
 
-					{error && <div className={style.errorMessage}>Неправильно введена почта или пароль</div>}
-					<Button type="submit" disabled={!isValid} fullWidth>
-						Войти
-					</Button>
-				</form>
+			<h1 className={style.title}>Вход</h1>
 
-				<div className={style.footer}>
-					Нет аккаунта?
-					<TextLink to={'/register'}>Зарегистрируйтесь</TextLink>
-				</div>
+			<form className={style.form} noValidate onSubmit={handleSubmit(onSubmit)}>
+				<Input
+					id="login"
+					label="Логин"
+					autoComplete="username"
+					required
+					error={!!errors.username}
+					errorText={errors.username?.message}
+					{...register('username', {required: 'Введите логин'})}
+				/>
+				<PasswordInput
+					id="password"
+					label="Пароль"
+					autoComplete="current-password"
+					required
+					error={!!errors.password}
+					errorText={errors.password?.message}
+					{...register('password', {required: 'Введите пароль'})}
+				/>
+
+				{error && <div className={style.errorMessage}>Неверный логин или пароль</div>}
+
+				<Button type="submit" disabled={isPending}>
+					{isPending ? 'Подождите…' : 'Войти'}
+				</Button>
+			</form>
+
+			<div className={style.footer}>
+				Нет аккаунта? <TextLink to={'/register'}>Зарегистрируйтесь</TextLink>
 			</div>
-		</div>
+		</AuthLayout>
 	);
 };

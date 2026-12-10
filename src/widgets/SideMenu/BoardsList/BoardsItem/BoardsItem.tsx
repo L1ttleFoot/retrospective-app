@@ -124,7 +124,9 @@ export const BoardsItem = (props: BoardItem) => {
 						aria-label="Копировать ссылку"
 						onClick={(e) => {
 							e.stopPropagation();
-							copy(window.location.href);
+							const url = new URL(window.location.href);
+							url.searchParams.set('id', item.id);
+							copy(url.toString());
 						}}
 						withTheme={true}
 					>

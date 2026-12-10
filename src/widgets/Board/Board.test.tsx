@@ -3,7 +3,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {server} from '@/src/mocks/node';
 import {useAuth} from '@/store/useAuth';
-import {render, screen} from '@/utils/testUtils';
+import {fireEvent, render, screen} from '@/utils/testUtils';
 
 import {Board} from './Board';
 
@@ -11,6 +11,16 @@ const renderBoard = () => {
 	window.history.replaceState(null, '', '/?id=b1');
 	render(<Board />);
 };
+
+const boardResponse = (overrides: Record<string, unknown> = {}) => ({
+	id: 'b1',
+	title: 'Доска',
+	ownerId: 'u1',
+	createdAt: '2026-12-10T12:00:00Z',
+	isLocked: false,
+	sections: [],
+	...overrides,
+});
 
 describe('Board', () => {
 	beforeEach(() => {
@@ -34,9 +44,9 @@ describe('Board', () => {
 
 	it('показывает индикатор загрузки, пока секции не загрузились', () => {
 		server.use(
-			http.get('*/api/boards/:boardId/sections', async () => {
+			http.get('*/api/boards/:boardId', async () => {
 				await delay('infinite');
-				return HttpResponse.json({boardTitle: '', sections: []});
+				return HttpResponse.json(boardResponse());
 			}),
 		);
 
@@ -48,8 +58,8 @@ describe('Board', () => {
 
 	it('показывает кнопку создания полей, когда доска действительно пуста', async () => {
 		server.use(
-			http.get('*/api/boards/:boardId/sections', () =>
-				HttpResponse.json({boardTitle: 'Пустая доска', sections: []}),
+			http.get('*/api/boards/:boardId', () =>
+				HttpResponse.json(boardResponse({title: 'Пустая доска'})),
 			),
 		);
 
@@ -57,5 +67,46 @@ describe('Board', () => {
 
 		expect(await screen.findByText('Создать поля')).toBeInTheDocument();
 		expect(screen.queryByRole('status')).toBeNull();
+	});
+
+	it('не показывает кнопку добавления сообщения в заблокированной доске', async () => {
+		server.use(
+			http.get('*/api/boards/:boardId', () =>
+				HttpResponse.json(
+					boardResponse({
+						isLocked: true,
+						sections: [{id: 's1', title: 'Плюсы', color: '#ffd700', boardId: 'b1'}],
+					}),
+				),
+			),
+			http.get('*/api/sections/:sectionId/messages', () => HttpResponse.json({messages: []})),
+		);
+
+		renderBoard();
+
+		expect(await screen.findByText('Плюсы')).toBeInTheDocument();
+		expect(screen.queryByRole('button', {name: 'add-message'})).toBeNull();
+	});
+
+	it('оптимистично переключает блокировку доски', async () => {
+		let boardRequests = 0;
+		server.use(
+			http.get('*/api/boards/:boardId', async () => {
+				boardRequests++;
+				if (boardRequests > 1) await delay('infinite');
+				return HttpResponse.json(
+					boardResponse({sections: [{id: 's1', title: 'Плюсы', color: '#ffd700', boardId: 'b1'}]}),
+				);
+			}),
+			http.get('*/api/sections/:sectionId/messages', () => HttpResponse.json({messages: []})),
+			http.post('*/api/boards/:boardId/lock', () => new HttpResponse(null, {status: 200})),
+		);
+
+		renderBoard();
+
+		fireEvent.click(await screen.findByRole('button', {name: 'Заблокировать'}));
+
+		expect(await screen.findByRole('button', {name: 'Разблокировать'})).toBeInTheDocument();
+		expect(screen.queryByRole('button', {name: 'add-message'})).toBeNull();
 	});
 });

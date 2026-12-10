@@ -27,9 +27,9 @@ const fillForm = async (
 	user: UserEvent,
 	{username = 'ivan', password = 'secret', confirm = 'secret'} = {},
 ) => {
-	await user.type(screen.getByPlaceholderText('Логин'), username);
-	await user.type(screen.getByPlaceholderText('Пароль'), password);
-	await user.type(screen.getByPlaceholderText('Повторите пароль'), confirm);
+	await user.type(screen.getByLabelText('Логин'), username);
+	await user.type(screen.getByLabelText('Пароль'), password);
+	await user.type(screen.getByLabelText('Повторите пароль'), confirm);
 };
 
 const submitForm = async (user: UserEvent) => {
@@ -50,10 +50,10 @@ describe('RegisterPage', () => {
 	});
 
 	describe('валидация', () => {
-		it('кнопка неактивна, пока поля пусты', () => {
+		it('кнопка активна, пока поля пусты', () => {
 			renderRegister();
 
-			expect(screen.getByRole('button', {name: 'Создать аккаунт'})).toBeDisabled();
+			expect(screen.getByRole('button', {name: 'Создать аккаунт'})).toBeEnabled();
 		});
 
 		it('кнопка активна, когда все поля заполнены и пароли совпадают', async () => {
@@ -66,14 +66,13 @@ describe('RegisterPage', () => {
 			expect(screen.queryByText(MISMATCH_ERROR)).not.toBeInTheDocument();
 		});
 
-		it('показывает «Пароли не совпадают» и блокирует кнопку', async () => {
+		it('показывает «Пароли не совпадают»', async () => {
 			const user = userEvent.setup();
 			renderRegister();
 
 			await fillForm(user, {confirm: 'other'});
 
 			expect(await screen.findByText(MISMATCH_ERROR)).toBeInTheDocument();
-			expect(screen.getByRole('button', {name: 'Создать аккаунт'})).toBeDisabled();
 		});
 
 		it('после исправления пароля сообщение пропадает и кнопка активируется', async () => {
@@ -82,12 +81,26 @@ describe('RegisterPage', () => {
 			await fillForm(user, {confirm: 'other'});
 			await screen.findByText(MISMATCH_ERROR);
 
-			const confirm = screen.getByPlaceholderText('Повторите пароль');
+			const confirm = screen.getByLabelText('Повторите пароль');
 			await user.clear(confirm);
 			await user.type(confirm, 'secret');
 
 			await waitFor(() => expect(screen.queryByText(MISMATCH_ERROR)).not.toBeInTheDocument());
-			expect(screen.getByRole('button', {name: 'Создать аккаунт'})).toBeEnabled();
+		});
+
+		it('при пустой отправке показывает ошибку у каждого поля', async () => {
+			renderRegister();
+
+			const form = screen
+				.getByRole('button', {name: 'Создать аккаунт'})
+				.closest('form') as HTMLFormElement;
+			await act(async () => {
+				fireEvent.submit(form);
+			});
+
+			expect(await screen.findByText('Введите логин')).toBeInTheDocument();
+			expect(screen.getByText('Введите пароль')).toBeInTheDocument();
+			expect(screen.getByText('Повторите пароль', {selector: 'span'})).toBeInTheDocument();
 		});
 
 		it('не отправляет запрос, если пароли не совпадают', async () => {

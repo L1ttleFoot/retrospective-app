@@ -36,11 +36,15 @@ export const Settings = () => {
 							ref={refs.setFloating}
 							style={{position: strategy, top: y ?? 0, left: x ?? 0}}
 						>
-							<ToggleButton
-								value={currentTheme === 'dark'}
-								onToggle={toggleTheme}
-								aria-label="theme"
-							></ToggleButton>
+							<div className={style.row}>
+								<span className={style.label}>Тёмная тема</span>
+								<ToggleButton
+									value={currentTheme === 'dark'}
+									onToggle={toggleTheme}
+									aria-label="Тёмная тема"
+									aria-pressed={currentTheme === 'dark'}
+								></ToggleButton>
+							</div>
 						</div>
 					</Backdrop>
 				</Portal>

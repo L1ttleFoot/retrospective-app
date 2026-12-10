@@ -21,7 +21,14 @@ export const IconButton = ({
 	...props
 }: IconButtonType) => {
 	return (
-		<Styled.IconButton $size={size} $withTheme={withTheme} ref={ref} $color={color} {...props}>
+		<Styled.IconButton
+			$size={size}
+			$withTheme={withTheme}
+			ref={ref}
+			$color={color}
+			type={type}
+			{...props}
+		>
 			{children}
 		</Styled.IconButton>
 	);

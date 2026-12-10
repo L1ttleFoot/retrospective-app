@@ -92,9 +92,9 @@ describe('перенос карточки между секциями (инте�
 			},
 		);
 		server.use(
-			http.get('*/api/boards/:boardId/sections', () =>
+			http.get('*/api/boards/:boardId', () =>
 				HttpResponse.json({
-					boardTitle: 'Test board',
+					title: 'Test board',
 					sections: [
 						{id: 's1', title: 'Первая', color: '#ffd700', boardId: 'b1'},
 						{id: 's2', title: 'Вторая', color: '#00ff00', boardId: 'b1'},
@@ -132,7 +132,7 @@ describe('перенос карточки между секциями (инте�
 			},
 		);
 		server.use(
-			http.get('*/api/boards/:boardId/sections', () =>
+			http.get('*/api/boards/:boardId', () =>
 				HttpResponse.json({message: 'failed'}, {status: 500}),
 			),
 		);
@@ -155,9 +155,9 @@ describe('перенос карточки между секциями (инте�
 			},
 		);
 		server.use(
-			http.get('*/api/boards/:boardId/sections', () =>
+			http.get('*/api/boards/:boardId', () =>
 				HttpResponse.json({
-					boardTitle: 'Test board',
+					title: 'Test board',
 					sections: [
 						{id: 's1', title: 'Первая', color: '#ffd700', boardId: 'b1'},
 						{id: 's2', title: 'Вторая', color: '#00ff00', boardId: 'b1'},
