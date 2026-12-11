@@ -1,4 +1,4 @@
-import {cleanup, screen, waitFor} from '@testing-library/react';
+import {act, cleanup, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {HttpResponse, http} from 'msw';
 import {Route, Routes} from 'react-router-dom';
@@ -12,7 +12,8 @@ import {render} from '@/utils/testUtils';
 import {LoginPage} from './LoginPage';
 
 const USER = {id: '1', username: 'ivan', token: 'token-123', roles: [], isGuest: false};
-const ERROR_TEXT = 'Неверный логин или пароль';
+const TG_USER = {id: 42, first_name: 'Ivan', auth_date: 1700000000, hash: 'hash'};
+const ERROR_TEXT = 'Не удалось войти';
 
 type UserEvent = ReturnType<typeof userEvent.setup>;
 
@@ -164,6 +165,26 @@ describe('LoginPage', () => {
 
 			expect(await screen.findByText('home page')).toBeInTheDocument();
 			expect(window.location.pathname).toBe('/');
+		});
+
+		it('входит через Telegram и отправляет данные виджета на бэкенд', async () => {
+			let body: unknown = null;
+			server.use(
+				http.post('*/api/auth/telegram', async ({request}) => {
+					body = await request.json();
+					return HttpResponse.json(USER);
+				}),
+			);
+			renderLogin();
+
+			await waitFor(() => expect(window.onTelegramAuth).toBeTypeOf('function'));
+			await act(async () => {
+				await window.onTelegramAuth?.(TG_USER);
+			});
+
+			await waitFor(() => expect(useAuth.getState().isAuth).toBe(true));
+			expect(body).toEqual(TG_USER);
+			expect(screen.getByText('home page')).toBeInTheDocument();
 		});
 
 		it('сразу уводит на главную, если пользователь уже авторизован', () => {
