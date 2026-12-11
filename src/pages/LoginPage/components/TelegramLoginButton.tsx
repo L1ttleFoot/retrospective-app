@@ -12,36 +12,24 @@ export interface TelegramUser {
 
 interface TelegramLoginButtonProps {
 	botName: string;
-	onAuth: (user: TelegramUser) => void;
 	buttonSize?: 'large' | 'medium' | 'small';
 	cornerRadius?: number;
 }
 
-declare global {
-	interface Window {
-		onTelegramAuth?: (user: TelegramUser) => void;
-	}
-}
-
 export const TelegramLoginButton = ({
 	botName,
-	onAuth,
 	buttonSize = 'large',
 	cornerRadius = 8,
 }: TelegramLoginButtonProps) => {
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
-		window.onTelegramAuth = (user: TelegramUser) => {
-			onAuth(user);
-		};
-
 		const script = document.createElement('script');
 		script.src = 'https://telegram.org/js/telegram-widget.js?22';
 		script.setAttribute('data-telegram-login', botName);
 		script.setAttribute('data-size', buttonSize);
 		script.setAttribute('data-radius', cornerRadius.toString());
-		script.setAttribute('data-onauth', 'onTelegramAuth(user)');
+		script.setAttribute('data-auth-url', window.location.origin + window.location.pathname);
 		script.async = true;
 
 		const container = containerRef.current;
@@ -51,12 +39,11 @@ export const TelegramLoginButton = ({
 		}
 
 		return () => {
-			delete window.onTelegramAuth;
 			if (container) {
 				container.innerHTML = '';
 			}
 		};
-	}, [botName, buttonSize, cornerRadius, onAuth]);
+	}, [botName, buttonSize, cornerRadius]);
 
 	return <div ref={containerRef} />;
 };
