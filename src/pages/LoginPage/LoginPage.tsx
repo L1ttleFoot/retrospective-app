@@ -1,4 +1,4 @@
-import {useCallback, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import {SubmitHandler, useForm} from 'react-hook-form';
 import {Navigate} from 'react-router-dom';
 
@@ -62,6 +62,27 @@ export const LoginPage = () => {
 		[setUserData],
 	);
 
+	useEffect(() => {
+		const params = new URLSearchParams(window.location.search);
+		const id = params.get('id');
+		const authDate = params.get('auth_date');
+		const hash = params.get('hash');
+		if (!id || !authDate || !hash) return;
+
+		const tgUser: TelegramUser = {
+			id: Number(id),
+			first_name: params.get('first_name') ?? '',
+			last_name: params.get('last_name') ?? undefined,
+			username: params.get('username') ?? undefined,
+			photo_url: params.get('photo_url') ?? undefined,
+			auth_date: Number(authDate),
+			hash,
+		};
+
+		window.history.replaceState(null, '', window.location.pathname);
+		handleTelegramAuth(tgUser);
+	}, [handleTelegramAuth]);
+
 	return (
 		<AuthLayout>
 			{isAuth && <Navigate to={returnUrl} replace />}
@@ -96,11 +117,7 @@ export const LoginPage = () => {
 			</form>
 
 			<div style={{marginTop: '16px', display: 'flex', justifyContent: 'center'}}>
-				<TelegramLoginButton
-					botName={import.meta.env.VITE_TELEGRAM_BOT_NAME}
-					onAuth={handleTelegramAuth}
-					cornerRadius={8}
-				/>
+				<TelegramLoginButton botName={import.meta.env.VITE_TELEGRAM_BOT_NAME} cornerRadius={8} />
 			</div>
 
 			<div className={style.footer}>

@@ -1,4 +1,4 @@
-import {act, cleanup, screen, waitFor} from '@testing-library/react';
+import {cleanup, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {HttpResponse, http} from 'msw';
 import {Route, Routes} from 'react-router-dom';
@@ -167,7 +167,12 @@ describe('LoginPage', () => {
 			expect(window.location.pathname).toBe('/');
 		});
 
-		it('входит через Telegram и отправляет данные виджета на бэкенд', async () => {
+		it('входит через Telegram по параметрам в URL после редиректа', async () => {
+			window.history.replaceState(
+				null,
+				'',
+				'/login?id=42&first_name=Ivan&auth_date=1700000000&hash=hash',
+			);
 			let body: unknown = null;
 			server.use(
 				http.post('*/api/auth/telegram', async ({request}) => {
@@ -177,14 +182,10 @@ describe('LoginPage', () => {
 			);
 			renderLogin();
 
-			await waitFor(() => expect(window.onTelegramAuth).toBeTypeOf('function'));
-			await act(async () => {
-				await window.onTelegramAuth?.(TG_USER);
-			});
-
 			await waitFor(() => expect(useAuth.getState().isAuth).toBe(true));
 			expect(body).toEqual(TG_USER);
 			expect(screen.getByText('home page')).toBeInTheDocument();
+			expect(window.location.search).toBe('');
 		});
 
 		it('сразу уводит на главную, если пользователь уже авторизован', () => {
