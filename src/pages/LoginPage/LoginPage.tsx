@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useCallback, useState} from 'react';
 import {SubmitHandler, useForm} from 'react-hook-form';
 import {Navigate} from 'react-router-dom';
 
@@ -10,6 +10,7 @@ import {Input} from '@/ui/Input';
 import {PasswordInput} from '@/ui/PasswordInput';
 import {TextLink} from '@/ui/TextLink/TextLink';
 
+import {TelegramLoginButton, TelegramUser} from './components/TelegramLoginButton';
 import * as style from './LoginPage.css';
 
 type Inputs = {username: string; password: string};
@@ -43,6 +44,24 @@ export const LoginPage = () => {
 		}
 	};
 
+	const handleTelegramAuth = useCallback(
+		async (tgUser: TelegramUser) => {
+			setError(false);
+			setPending(true);
+
+			try {
+				const response = await api.post('/api/auth/telegram', tgUser, {withCredentials: true});
+				sessionStorage.removeItem('returnUrl');
+				setUserData(response.data);
+			} catch (_e) {
+				setError(true);
+			} finally {
+				setPending(false);
+			}
+		},
+		[setUserData],
+	);
+
 	return (
 		<AuthLayout>
 			{isAuth && <Navigate to={returnUrl} replace />}
@@ -69,12 +88,20 @@ export const LoginPage = () => {
 					{...register('password', {required: 'Введите пароль'})}
 				/>
 
-				{error && <div className={style.errorMessage}>Неверный логин или пароль</div>}
+				{error && <div className={style.errorMessage}>Не удалось войти</div>}
 
-				<Button type="submit" disabled={isPending}>
+				<Button type="submit" disabled={isPending} fullWidth>
 					{isPending ? 'Подождите…' : 'Войти'}
 				</Button>
 			</form>
+
+			<div style={{marginTop: '16px', display: 'flex', justifyContent: 'center'}}>
+				<TelegramLoginButton
+					botName={import.meta.env.VITE_TELEGRAM_BOT_NAME}
+					onAuth={handleTelegramAuth}
+					cornerRadius={8}
+				/>
+			</div>
 
 			<div className={style.footer}>
 				Нет аккаунта? <TextLink to={'/register'}>Зарегистрируйтесь</TextLink>

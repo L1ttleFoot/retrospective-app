@@ -89,7 +89,7 @@ export const RegisterPage = () => {
 
 				{error.error && <div className={style.errorMessage}>{error.error}</div>}
 
-				<Button type="submit" disabled={isPending}>
+				<Button type="submit" disabled={isPending} fullWidth>
 					{isPending ? 'Подождите…' : 'Создать аккаунт'}
 				</Button>
 			</form>

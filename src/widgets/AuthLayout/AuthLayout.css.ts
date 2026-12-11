@@ -119,7 +119,7 @@ export const auth = style({
 	'@media': {'screen and (max-width: 900px)': {borderRadius: 0, boxShadow: 'none'}},
 });
 
-export const inner = style({width: '100%', maxWidth: 360});
+export const inner = style({width: '100%', maxWidth: 300});
 
 export const settings = style({position: 'absolute', top: 16, right: 16});
 

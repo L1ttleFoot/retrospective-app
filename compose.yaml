@@ -1,6 +1,9 @@
 services:
   retro-frontend:
-    build: .
+    build:
+      context: .
+      args:
+        VITE_TELEGRAM_BOT_NAME: ${VITE_TELEGRAM_BOT_NAME}
     container_name: frontend
     ports: 
       - "3000:80"
