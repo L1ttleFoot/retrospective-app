@@ -71,7 +71,25 @@ declare module '*.png' {
 }
 
 interface Window {
-  Telegram: {
-    WebApp: TelegramWebApp;
+  Telegram?: {
+    WebApp?: TelegramWebApp;
+    Login?: {
+      auth: (
+        options: TelegramLoginOptions,
+        callback: (data: TelegramLoginAuthResult | false) => void,
+      ) => void;
+    };
   };
+}
+
+interface TelegramLoginAuthResult {
+  id_token?: string;
+  user?: Record<string, unknown>;
+  error?: string;
+}
+
+interface TelegramLoginOptions {
+  client_id: string;
+  scope?: string[];
+  nonce?: string;
 }

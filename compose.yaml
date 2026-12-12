@@ -3,7 +3,7 @@ services:
     build:
       context: .
       args:
-        VITE_TELEGRAM_BOT_NAME: ${VITE_TELEGRAM_BOT_NAME}
+        VITE_TELEGRAM_CLIENT_ID: ${VITE_TELEGRAM_CLIENT_ID}
     container_name: frontend
     ports: 
       - "3000:80"

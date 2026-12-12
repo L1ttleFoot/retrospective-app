@@ -1,49 +1,44 @@
-import {useEffect, useRef} from 'react';
+import {useEffect} from 'react';
 
-export interface TelegramUser {
-	id: number;
-	first_name: string;
-	last_name?: string;
-	username?: string;
-	photo_url?: string;
-	auth_date: number;
-	hash: string;
-}
+import * as style from './TelegramLoginButton.css';
+
+const SCRIPT_SRC = 'https://telegram.org/js/telegram-login.js?3';
 
 interface TelegramLoginButtonProps {
-	botName: string;
-	buttonSize?: 'large' | 'medium' | 'small';
-	cornerRadius?: number;
+	clientId: string;
+	onAuth: (idToken: string) => void;
+	disabled?: boolean;
 }
 
-export const TelegramLoginButton = ({
-	botName,
-	buttonSize = 'large',
-	cornerRadius = 8,
-}: TelegramLoginButtonProps) => {
-	const containerRef = useRef<HTMLDivElement>(null);
-
+export const TelegramLoginButton = ({clientId, onAuth, disabled}: TelegramLoginButtonProps) => {
 	useEffect(() => {
+		if (window.Telegram?.Login || document.querySelector(`script[src="${SCRIPT_SRC}"]`)) return;
+
 		const script = document.createElement('script');
-		script.src = 'https://telegram.org/js/telegram-widget.js?22';
-		script.setAttribute('data-telegram-login', botName);
-		script.setAttribute('data-size', buttonSize);
-		script.setAttribute('data-radius', cornerRadius.toString());
-		script.setAttribute('data-auth-url', window.location.origin + window.location.pathname);
+		script.src = SCRIPT_SRC;
 		script.async = true;
+		document.head.appendChild(script);
+	}, []);
 
-		const container = containerRef.current;
-		if (container) {
-			container.innerHTML = '';
-			container.appendChild(script);
-		}
+	const handleClick = () => {
+		if (!clientId || !window.Telegram?.Login) return;
 
-		return () => {
-			if (container) {
-				container.innerHTML = '';
-			}
-		};
-	}, [botName, buttonSize, cornerRadius]);
+		window.Telegram.Login.auth({client_id: clientId, scope: ['profile']}, (data) => {
+			if (typeof data === 'object' && data.id_token) onAuth(data.id_token);
+		});
+	};
 
-	return <div ref={containerRef} />;
+	return (
+		<button
+			type="button"
+			className={style.button}
+			disabled={disabled || !clientId}
+			onClick={handleClick}
+		>
+			<svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+				<path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+			</svg>
+			Войти через Telegram
+		</button>
+	);
 };

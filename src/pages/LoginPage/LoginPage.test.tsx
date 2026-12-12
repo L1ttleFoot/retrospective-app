@@ -12,7 +12,6 @@ import {render} from '@/utils/testUtils';
 import {LoginPage} from './LoginPage';
 
 const USER = {id: '1', username: 'ivan', token: 'token-123', roles: [], isGuest: false};
-const TG_USER = {id: 42, first_name: 'Ivan', auth_date: 1700000000, hash: 'hash'};
 const ERROR_TEXT = 'Не удалось войти';
 
 type UserEvent = ReturnType<typeof userEvent.setup>;
@@ -44,6 +43,7 @@ const mockRefreshFails = () =>
 
 describe('LoginPage', () => {
 	beforeEach(() => {
+		vi.stubEnv('VITE_TELEGRAM_CLIENT_ID', '123456789');
 		window.history.replaceState(null, '', '/login');
 		localStorage.clear();
 		useAuth.setState({userData: undefined, isAuth: false});
@@ -53,6 +53,8 @@ describe('LoginPage', () => {
 	afterEach(() => {
 		cleanup();
 		vi.restoreAllMocks();
+		vi.unstubAllEnvs();
+		delete window.Telegram;
 	});
 
 	describe('валидация', () => {
@@ -167,12 +169,12 @@ describe('LoginPage', () => {
 			expect(window.location.pathname).toBe('/');
 		});
 
-		it('входит через Telegram по параметрам в URL после редиректа', async () => {
-			window.history.replaceState(
-				null,
-				'',
-				'/login?id=42&first_name=Ivan&auth_date=1700000000&hash=hash',
+		it('входит через Telegram по popup SDK и отправляет id_token', async () => {
+			const auth = vi.fn(
+				(_options: TelegramLoginOptions, cb: (data: TelegramLoginAuthResult | false) => void) =>
+					cb({id_token: 'test-jwt'}),
 			);
+			window.Telegram = {Login: {auth}};
 			let body: unknown = null;
 			server.use(
 				http.post('*/api/auth/telegram', async ({request}) => {
@@ -180,12 +182,48 @@ describe('LoginPage', () => {
 					return HttpResponse.json(USER);
 				}),
 			);
+			const user = userEvent.setup();
 			renderLogin();
 
+			await user.click(screen.getByRole('button', {name: /войти через telegram/i}));
+
+			expect(auth).toHaveBeenCalledWith(
+				{client_id: '123456789', scope: ['profile']},
+				expect.any(Function),
+			);
 			await waitFor(() => expect(useAuth.getState().isAuth).toBe(true));
-			expect(body).toEqual(TG_USER);
+			expect(body).toEqual({id_token: 'test-jwt'});
+			expect(useAuth.getState().userData).toEqual(USER);
 			expect(screen.getByText('home page')).toBeInTheDocument();
-			expect(window.location.search).toBe('');
+			expect(window.location.pathname).toBe('/');
+		});
+
+		it('показывает ошибку, если POST /api/auth/telegram не удался', async () => {
+			window.Telegram = {Login: {auth: (_options, cb) => cb({id_token: 'test-jwt'})}};
+			server.use(
+				http.post('*/api/auth/telegram', () => HttpResponse.json({error: 'bad'}, {status: 500})),
+			);
+			const user = userEvent.setup();
+			renderLogin();
+
+			await user.click(screen.getByRole('button', {name: /войти через telegram/i}));
+
+			expect(await screen.findByText(ERROR_TEXT)).toBeInTheDocument();
+			expect(useAuth.getState().isAuth).toBe(false);
+			expect(window.location.pathname).toBe('/login');
+		});
+
+		it('не отправляет запрос, если Telegram вернул ошибку без id_token', async () => {
+			const onTelegram = vi.fn(() => HttpResponse.json(USER));
+			window.Telegram = {Login: {auth: (_options, cb) => cb({error: 'popup_closed'})}};
+			server.use(http.post('*/api/auth/telegram', onTelegram));
+			const user = userEvent.setup();
+			renderLogin();
+
+			await user.click(screen.getByRole('button', {name: /войти через telegram/i}));
+
+			expect(onTelegram).not.toHaveBeenCalled();
+			expect(useAuth.getState().isAuth).toBe(false);
 		});
 
 		it('сразу уводит на главную, если пользователь уже авторизован', () => {

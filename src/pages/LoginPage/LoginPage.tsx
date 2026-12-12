@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useState} from 'react';
 import {SubmitHandler, useForm} from 'react-hook-form';
 import {Navigate} from 'react-router-dom';
 
@@ -10,7 +10,7 @@ import {Input} from '@/ui/Input';
 import {PasswordInput} from '@/ui/PasswordInput';
 import {TextLink} from '@/ui/TextLink/TextLink';
 
-import {TelegramLoginButton, TelegramUser} from './components/TelegramLoginButton';
+import {TelegramLoginButton} from './components/TelegramLoginButton';
 import * as style from './LoginPage.css';
 
 type Inputs = {username: string; password: string};
@@ -45,12 +45,16 @@ export const LoginPage = () => {
 	};
 
 	const handleTelegramAuth = useCallback(
-		async (tgUser: TelegramUser) => {
+		async (idToken: string) => {
 			setError(false);
 			setPending(true);
 
 			try {
-				const response = await api.post('/api/auth/telegram', tgUser, {withCredentials: true});
+				const response = await api.post(
+					'/api/auth/telegram',
+					{id_token: idToken},
+					{withCredentials: true},
+				);
 				sessionStorage.removeItem('returnUrl');
 				setUserData(response.data);
 			} catch (_e) {
@@ -61,27 +65,6 @@ export const LoginPage = () => {
 		},
 		[setUserData],
 	);
-
-	useEffect(() => {
-		const params = new URLSearchParams(window.location.search);
-		const id = params.get('id');
-		const authDate = params.get('auth_date');
-		const hash = params.get('hash');
-		if (!id || !authDate || !hash) return;
-
-		const tgUser: TelegramUser = {
-			id: Number(id),
-			first_name: params.get('first_name') ?? '',
-			last_name: params.get('last_name') ?? undefined,
-			username: params.get('username') ?? undefined,
-			photo_url: params.get('photo_url') ?? undefined,
-			auth_date: Number(authDate),
-			hash,
-		};
-
-		window.history.replaceState(null, '', window.location.pathname);
-		handleTelegramAuth(tgUser);
-	}, [handleTelegramAuth]);
 
 	return (
 		<AuthLayout>
@@ -117,7 +100,11 @@ export const LoginPage = () => {
 			</form>
 
 			<div style={{marginTop: '16px', display: 'flex', justifyContent: 'center'}}>
-				<TelegramLoginButton botName={import.meta.env.VITE_TELEGRAM_BOT_NAME} cornerRadius={8} />
+				<TelegramLoginButton
+					clientId={import.meta.env.VITE_TELEGRAM_CLIENT_ID}
+					onAuth={handleTelegramAuth}
+					disabled={isPending}
+				/>
 			</div>
 
 			<div className={style.footer}>
