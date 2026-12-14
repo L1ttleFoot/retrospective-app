@@ -1,5 +1,5 @@
 import {Placement, autoUpdate, flip, offset, shift, useFloating} from '@floating-ui/react-dom';
-import {ChartColumn, ChevronDown, CircleUserRound, LogOut, Moon, User} from 'lucide-react';
+import {ChevronDown, CircleUserRound, LogOut, Moon, User} from 'lucide-react';
 import {useEffect, useRef} from 'react';
 
 import {useModal} from '@/src/shared/hooks/useModal';
@@ -15,18 +15,10 @@ type AccountMenuProps = {
 	isAdmin: boolean;
 	onProfile: () => void;
 	onAdmin: () => void;
-	onAnalytics: () => void;
 	onLogout: () => void;
 };
 
-export const AccountMenu = ({
-	name,
-	isAdmin,
-	onProfile,
-	onAdmin,
-	onAnalytics,
-	onLogout,
-}: AccountMenuProps) => {
+export const AccountMenu = ({name, isAdmin, onProfile, onAdmin, onLogout}: AccountMenuProps) => {
 	const {open, toggleOpen, handleClose} = useModal();
 	const firstItemRef = useRef<HTMLButtonElement>(null);
 	const chipRef = useRef<HTMLButtonElement>(null);
@@ -99,17 +91,10 @@ export const AccountMenu = ({
 							</button>
 
 							{isAdmin && (
-								<>
-									<button type="button" className={style.item} onClick={run(onAdmin)}>
-										<User size={16} />
-										Админ-панель
-									</button>
-
-									<button type="button" className={style.item} onClick={run(onAnalytics)}>
-										<ChartColumn size={16} />
-										Аналитика
-									</button>
-								</>
+								<button type="button" className={style.item} onClick={run(onAdmin)}>
+									<User size={16} />
+									Админ-панель
+								</button>
 							)}
 
 							<div className={style.separator} />

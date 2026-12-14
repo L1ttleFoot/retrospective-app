@@ -4,10 +4,10 @@ import {createSearchParams, useNavigate} from 'react-router-dom';
 import {useBoardId} from '../../Board/hooks/useBoardId';
 import {BoardsItem} from './BoardsItem';
 import * as styles from './BoardsList.css';
-import {useBoardData} from './useBoardsData';
+import {useBoardsData} from './useBoardsData';
 
 export const BoardsList = ({collapsed = false}: {collapsed?: boolean}) => {
-	const {boardsData} = useBoardData();
+	const {boardsData} = useBoardsData();
 
 	const navigate = useNavigate();
 

@@ -2,7 +2,6 @@ import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {PlusCircle, X} from 'lucide-react';
 import {useEffect} from 'react';
 import {useFieldArray, useFormContext, useWatch} from 'react-hook-form';
-import {v4} from 'uuid';
 
 import {useTemplates} from '@/store/useTemplates';
 import {Button} from '@/ui/Button';
@@ -48,7 +47,7 @@ export const CreateSections = ({handleClose}: CreateSectionsProps) => {
 			if (template) {
 				reset({
 					sections: template.sections.map((s) => ({
-						id: v4(),
+						id: crypto.randomUUID(),
 						title: s.title,
 						color: s.color,
 						boardId: currentBoardId,
@@ -90,7 +89,7 @@ export const CreateSections = ({handleClose}: CreateSectionsProps) => {
 	};
 
 	const onAdd = () => {
-		append({title: '', id: v4(), color: '#adb5bd', boardId: currentBoardId ?? ''});
+		append({title: '', id: crypto.randomUUID(), color: '#adb5bd', boardId: currentBoardId ?? ''});
 	};
 
 	const setColor = (index: number, color: string) => {

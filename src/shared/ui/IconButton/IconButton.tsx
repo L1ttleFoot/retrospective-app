@@ -2,7 +2,7 @@ import {Ref} from 'react';
 
 import {sizes} from '@/consts/styles';
 
-import * as Styled from './IconButton.styled';
+import * as styles from './IconButton.css';
 
 type IconButtonType = {
 	size?: keyof typeof sizes;
@@ -18,18 +18,19 @@ export const IconButton = ({
 	color,
 	ref,
 	type = 'button',
+	className,
+	style,
 	...props
 }: IconButtonType) => {
 	return (
-		<Styled.IconButton
-			$size={size}
-			$withTheme={withTheme}
+		<button
 			ref={ref}
-			$color={color}
 			type={type}
+			className={[styles.iconButton({size, withTheme}), className].filter(Boolean).join(' ')}
+			style={!withTheme && color ? {...style, color} : style}
 			{...props}
 		>
 			{children}
-		</Styled.IconButton>
+		</button>
 	);
 };

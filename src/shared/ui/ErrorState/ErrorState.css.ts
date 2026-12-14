@@ -7,6 +7,8 @@ export const errorState = style({
 	width: '100%',
 	height: '100%',
 	display: 'flex',
+	flexDirection: 'column',
+	gap: 12,
 	justifyContent: 'center',
 	alignItems: 'center',
 	borderRadius: '10px',

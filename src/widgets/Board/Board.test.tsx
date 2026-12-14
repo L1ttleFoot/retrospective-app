@@ -101,6 +101,24 @@ describe('Board', () => {
 		expect(screen.queryByRole('button', {name: 'add-message'})).toBeNull();
 	});
 
+	it('повторяет загрузку по кнопке после ошибки', async () => {
+		let boardRequests = 0;
+		server.use(
+			http.get('*/api/boards/:boardId', () => {
+				boardRequests++;
+				return boardRequests === 1
+					? HttpResponse.json({message: 'boom'}, {status: 500})
+					: HttpResponse.json(boardResponse({title: 'Живая доска'}));
+			}),
+		);
+
+		renderBoard();
+
+		fireEvent.click(await screen.findByRole('button', {name: 'Повторить'}));
+
+		expect(await screen.findByText('Создать поля')).toBeInTheDocument();
+	});
+
 	it('оптимистично переключает блокировку доски', async () => {
 		let boardRequests = 0;
 		server.use(

@@ -1,8 +1,10 @@
+import {CSSProperties} from 'react';
+
 import {Reaction} from '@/src/shared/types/models';
 
 import {UserReaction} from '../../BoardSection.types';
 import {useMessageReactions} from '../hooks/useMessageReactions';
-import * as Styled from './CurrentReactions.styled';
+import * as styles from './CurrentReactions.css';
 
 type CurrentReactionsProps = {
 	messageId: string;
@@ -26,16 +28,15 @@ export const CurrentReactions = ({
 	return (
 		<>
 			{reactions.map(({name, char, count, isSelected}) => (
-				<Styled.CurrentReactions
+				<div
 					key={char}
 					onClick={() => handleClickReaction(isSelected, {name, char})}
-					$isSelected={isSelected}
-					$color={color}
-					$isMoreThenOne={count > 1}
+					className={styles.currentReactions({selected: isSelected, count: count > 1})}
+					style={{'--accent': color} as CSSProperties}
 				>
-					<Styled.ReactionValue>{char}</Styled.ReactionValue>
-					{count > 1 && <Styled.ReactionCount>{count}</Styled.ReactionCount>}
-				</Styled.CurrentReactions>
+					<div className={styles.reactionValue}>{char}</div>
+					{count > 1 && <div className={styles.reactionCount}>{count}</div>}
+				</div>
 			))}
 		</>
 	);

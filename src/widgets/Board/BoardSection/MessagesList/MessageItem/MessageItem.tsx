@@ -1,5 +1,5 @@
 import {GripVertical} from 'lucide-react';
-import {useState} from 'react';
+import {CSSProperties, useState} from 'react';
 
 import {Board} from '@/src/widgets/Board/Board.types';
 import {useAuth} from '@/store/useAuth';
@@ -14,7 +14,7 @@ import {reactionList} from '../../Reactions/ReactionsPicker/ReactionsPicker.cons
 import {DeleteMessage} from './../DeleteMessage';
 import {EditMessage, EditMessageTextArea} from '../EditMessage';
 import {PinMessage} from '../PinMessage';
-import * as Styled from './MessageItem.styled';
+import * as styles from './MessageItem.css';
 
 export type BoardSection = {
 	id: Message['id'];
@@ -53,16 +53,18 @@ export const MessageItem = (props: BoardSection) => {
 		setIsEdit(value);
 	};
 
+	const accent = {'--accent': color} as CSSProperties;
+
 	if (isEdit) {
 		return (
-			<Styled.MessageItem $color={color} $isPinned={false} $isEditing>
+			<div className={styles.item({editing: true})} style={accent}>
 				<EditMessageTextArea
 					text={text}
 					handleEditField={handleEditField}
 					messageId={id}
 					sectionId={sectionId}
 				/>
-			</Styled.MessageItem>
+			</div>
 		);
 	}
 
@@ -78,13 +80,19 @@ export const MessageItem = (props: BoardSection) => {
 	const hasActions = canMove || canEdit || canDelete || canPin;
 
 	return (
-		<Styled.MessageWrapper ref={ref} draggable={canMove && isDraggable} onDragStart={onDragStart}>
-			<Styled.MessageItem $color={color} $isBeingDragged={isBeingDragged} $isPinned={isPinned}>
-				<Styled.MessageItemText>{text}</Styled.MessageItemText>
-			</Styled.MessageItem>
+		<div
+			ref={ref}
+			draggable={canMove && isDraggable}
+			onDragStart={onDragStart}
+			className={styles.wrapper}
+			style={accent}
+		>
+			<div className={styles.item({pinned: isPinned, dragging: isBeingDragged})}>
+				<div>{text}</div>
+			</div>
 
 			{hasActions && (
-				<Styled.ActionsArea $color={color} aria-label="actions area">
+				<div className={styles.actionsArea} aria-label="actions area">
 					{canMove && (
 						<IconButton
 							onPointerDown={onPointerDown}
@@ -99,12 +107,18 @@ export const MessageItem = (props: BoardSection) => {
 
 					{canPin && <PinMessage pinnedAt={pinnedAt} messageId={id} sectionId={sectionId} />}
 					{canEdit && <EditMessage handleClick={handleEditField} />}
-					{canEdit && canDelete && <Styled.ActionsDivider />}
+					{canEdit && canDelete && (
+						<div
+							className={styles.actionsDivider}
+							aria-hidden="true"
+							data-testid="actions-separator"
+						/>
+					)}
 					{canDelete && <DeleteMessage messageId={id} sectionId={sectionId} />}
-				</Styled.ActionsArea>
+				</div>
 			)}
 
-			<Styled.ReactionsArea>
+			<div className={styles.reactionsArea}>
 				{canReact && (
 					<ReactionsPicker
 						reactions={reactions}
@@ -119,7 +133,7 @@ export const MessageItem = (props: BoardSection) => {
 					messageId={id}
 					sectionId={sectionId}
 				/>
-			</Styled.ReactionsArea>
-		</Styled.MessageWrapper>
+			</div>
+		</div>
 	);
 };

@@ -4,7 +4,7 @@ import {useModal} from '@/hooks/useModal';
 import {Backdrop} from '@/ui/Backdrop';
 
 import {colorsList} from './ColorPicker.consts';
-import * as Styled from './ColorPicker.styled';
+import * as styles from './ColorPicker.css';
 
 type ColorPickerProps = {
 	currentColor: string;
@@ -29,23 +29,30 @@ export const ColorPicker = ({currentColor, setColor, index}: ColorPickerProps) =
 
 	return (
 		<>
-			<Styled.ColorPicker onClick={toggleOpen} ref={refs.setReference} color={currentColor} />
+			<div
+				className={styles.colorPicker}
+				style={{backgroundColor: currentColor || colorsList.gray}}
+				onClick={toggleOpen}
+				ref={refs.setReference}
+			/>
 
 			{open && (
 				<Backdrop onClose={handleClose} isTransparent>
-					<Styled.Colors
+					<div
+						className={styles.colors}
 						ref={refs.setFloating}
 						style={{position: strategy, top: y ?? 0, left: x ?? 0, zIndex: 9999}}
 					>
 						{Object.values(colorsList).map((color) => (
-							<Styled.Color
+							<div
 								key={color}
-								color={color}
-								$currentColor={currentColor}
+								className={styles.color}
+								style={{backgroundColor: color}}
+								data-selected={color === currentColor}
 								onClick={() => onClickHandler(index, color)}
 							/>
 						))}
-					</Styled.Colors>
+					</div>
 				</Backdrop>
 			)}
 		</>

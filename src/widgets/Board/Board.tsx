@@ -14,14 +14,19 @@ import * as style from './Board.css';
 import {BoardBar} from './BoardBar';
 import {BoardSection} from './BoardSection';
 import {updateMessage} from './BoardSection/api';
-import {Message} from './BoardSection/BoardSection.types';
+import {
+	MessagesData,
+	messagesKey,
+	restoreMessages,
+	updateMessages,
+} from './BoardSection/messagesCache';
 import {sortMessages} from './BoardSection/sortMessages';
 import {useBoardData} from './hooks/useBoardData';
 import {useBoardEvents} from './hooks/useBoardEvents';
 import {useBoardId} from './hooks/useBoardId';
 
 export const Board = () => {
-	const {boardData, isPending, error} = useBoardData();
+	const {boardData, isPending, error, refetch} = useBoardData();
 
 	const {isAuth} = useAuth();
 
@@ -40,46 +45,39 @@ export const Board = () => {
 		mutationFn: updateMessage,
 		onMutate: async (variables) => {
 			const {messageId, dto, sourceSectionId} = variables;
+			const sourceId = sourceSectionId ?? '';
+			const targetId = dto.sectionId;
 
-			const previousTargetData = queryClient.getQueryData(['messages', dto.sectionId]) as {
-				messages: Message[];
-			};
+			const message = queryClient
+				.getQueryData<MessagesData>(messagesKey(sourceId))
+				?.messages.find((item) => item.id === messageId);
 
-			const previousSourceData = queryClient.getQueryData(['messages', sourceSectionId]) as {
-				messages: Message[];
-			};
+			const previousSource = updateMessages(queryClient, sourceId, (messages) =>
+				messages.filter((item) => item.id !== messageId),
+			);
 
-			queryClient.setQueryData(['messages', sourceSectionId], (old: {messages: Message[]}) => {
-				if (!old) return old;
-				return {messages: old.messages.filter((message) => message.id !== messageId)};
-			});
+			const previousTarget =
+				message && targetId
+					? updateMessages(queryClient, targetId, (messages) =>
+							sortMessages([...messages, {...message, sectionId: targetId, updatedAt: new Date()}]),
+						)
+					: undefined;
 
-			queryClient.setQueryData(['messages', dto.sectionId], (old: {messages: Message[]}) => {
-				const message = previousSourceData?.messages.find((message) => message.id === messageId);
-				if (!message) return old;
-				const movingMessage = {
-					...message,
-					sectionId: dto.sectionId ?? message.sectionId,
-					updatedAt: new Date(),
-					waiting: true,
-				};
-				return {messages: sortMessages([...(old?.messages ?? []), movingMessage])};
-			});
-
-			return {previousSourceData, previousTargetData, sourceSectionId, sectionId: dto.sectionId};
+			return {previousSource, previousTarget, sourceId, targetId};
 		},
 		onError: (_error, _variables, context) => {
 			if (!context) return;
 
-			queryClient.setQueryData(['messages', context.sourceSectionId], context.previousSourceData);
-			queryClient.setQueryData(
-				['messages', context.sectionId],
-				context.previousTargetData ?? {messages: []},
-			);
+			restoreMessages(queryClient, context.sourceId, context.previousSource);
+			if (context.targetId) {
+				restoreMessages(queryClient, context.targetId, context.previousTarget);
+			}
 		},
 		onSuccess: (_, variables) => {
-			queryClient.invalidateQueries({queryKey: ['messages', variables.sourceSectionId]});
-			queryClient.invalidateQueries({queryKey: ['messages', variables.dto.sectionId]});
+			queryClient.invalidateQueries({queryKey: messagesKey(variables.sourceSectionId ?? '')});
+			if (variables.dto.sectionId) {
+				queryClient.invalidateQueries({queryKey: messagesKey(variables.dto.sectionId)});
+			}
 		},
 	});
 
@@ -111,7 +109,7 @@ export const Board = () => {
 	if (error)
 		return (
 			<div className={style.board}>
-				<ErrorState error={error} />
+				<ErrorState error={error} onRetry={refetch} />
 			</div>
 		);
 

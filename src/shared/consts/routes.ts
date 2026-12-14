@@ -5,5 +5,4 @@ export const ROUTES = {
 	HOME: '/',
 	PROFILE: '/profile',
 	REGISTER: '/register',
-	TEST: '/test',
 } as const;

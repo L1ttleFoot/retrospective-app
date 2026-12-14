@@ -1,1 +1,0 @@
-export {SomeTestPage} from './SomeTestPage';
