@@ -6,6 +6,8 @@ export const colorPicker = style({
 	minWidth: 24,
 	minHeight: 24,
 	borderRadius: 5,
+	border: 'none',
+	padding: 0,
 	cursor: 'pointer',
 	margin: '0 10px',
 });
@@ -25,6 +27,8 @@ export const color = style({
 	width: 20,
 	height: 20,
 	borderRadius: 5,
+	border: 'none',
+	padding: 0,
 	cursor: 'pointer',
 	transition: 'all 0.2s ease-in-out',
 	selectors: {
