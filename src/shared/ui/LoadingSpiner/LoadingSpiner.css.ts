@@ -18,7 +18,6 @@ export const wrapper = style({
 	position: 'absolute',
 	top: 0,
 	left: 0,
-	background: themeVars.backgroundPrimary,
 });
 
 export const stack = style({position: 'relative', width: '72px', height: '72px'});

@@ -4,7 +4,7 @@ export const theme = {
 };
 
 export const darkPalette = {
-	backgroundPrimary: '#121212',
+	backgroundPrimary: '#16161d',
 	backgroundSecond: '#212121',
 	backgroundThird: '#303030',
 	backgroundFourth: '#424242',
@@ -25,7 +25,7 @@ export const darkPalette = {
 };
 
 export const lightPalette = {
-	backgroundPrimary: '#ffffff',
+	backgroundPrimary: '#e4e8ee',
 	backgroundSecond: 'rgb(255, 255, 255)',
 	backgroundThird: 'rgb(255, 255, 255)',
 	backgroundFourth: 'rgb(255, 255, 255)',

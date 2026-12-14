@@ -15,7 +15,7 @@ export const selector = recipe({
 		boxShadow: themeVars.boxShadow,
 	},
 
-	variants: {collapsed: {true: {width: '64px'}, false: {}}},
+	variants: {collapsed: {true: {width: '64px', padding: '12px 0'}, false: {}}},
 
 	defaultVariants: {collapsed: false},
 });

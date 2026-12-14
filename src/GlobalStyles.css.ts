@@ -18,4 +18,4 @@ globalFontFace('Medeo Sans', {
 
 globalStyle('*', {fontFamily: "'Roboto', Arial, sans-serif"});
 
-globalStyle('body', {color: themeVars.color});
+globalStyle('body', {color: themeVars.color, background: themeVars.backgroundPrimary});

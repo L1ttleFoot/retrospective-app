@@ -39,7 +39,7 @@ const baseProps: MessageItemProps = {
 
 const loginAs = (id: string) =>
 	useAuth.setState({
-		userData: {id, username: 'user', token: 'token', roles: [], isGuest: false},
+		userData: {id, username: 'user', displayName: '', token: 'token', roles: [], isGuest: false},
 		isAuth: true,
 	});
 
@@ -170,6 +170,59 @@ describe('MessageItem', () => {
 
 		expect(screen.getByRole('textbox')).toHaveValue('Привет');
 		expect(screen.queryByLabelText('actions area')).not.toBeInTheDocument();
+	});
+
+	it('в режиме редактирования карточка не оставляет место под панель действий', async () => {
+		const user = userEvent.setup();
+		loginAs(OWNER_ID);
+		await renderItem();
+
+		await user.click(within(getActionsArea()).getByRole('button', {name: 'edit message'}));
+
+		const card = screen.getByRole('textbox').parentElement as HTMLElement;
+		expect(getComputedStyle(card).paddingRight).toBe('10px');
+	});
+
+	it('в обычном режиме карточка оставляет место под панель действий', async () => {
+		loginAs(OWNER_ID);
+		await renderItem();
+
+		const card = screen.getByText('Привет').parentElement as HTMLElement;
+
+		expect(getComputedStyle(card).paddingRight).toBe('40px');
+		expect(getComputedStyle(card).paddingLeft).toBe('10px');
+	});
+
+	it('кнопки панели видны без наведения: они не скрыты прозрачностью и панель имеет размер пилюли', async () => {
+		loginAs(OWNER_ID);
+		await renderItem();
+
+		const buttons = within(getActionsArea()).getAllByRole('button');
+
+		expect(buttons).toHaveLength(4);
+		buttons.forEach((button) => {
+			expect(getComputedStyle(button).opacity).toBe('1');
+		});
+		expect(getComputedStyle(getActionsArea()).width).toBe('32px');
+		expect(getComputedStyle(getActionsArea()).borderRadius).toBe('8px');
+	});
+
+	it('между «Редактировать» и «Удалить» есть разделитель', async () => {
+		loginAs(OWNER_ID);
+		await renderItem();
+
+		const area = getActionsArea();
+		const edit = within(area).getByRole('button', {name: 'edit message'});
+		const remove = within(area).getByRole('button', {name: 'delete message'});
+		const separator = within(area).getByTestId('actions-separator');
+
+		expect(edit.compareDocumentPosition(separator) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(
+			separator.compareDocumentPosition(remove) & Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy();
+		expect(separator).toHaveAttribute('aria-hidden', 'true');
+		expect(getComputedStyle(separator).width).toBe('16px');
+		expect(getComputedStyle(separator).height).toBe('1px');
 	});
 
 	it('Enter без изменений текста возвращает в режим просмотра', async () => {

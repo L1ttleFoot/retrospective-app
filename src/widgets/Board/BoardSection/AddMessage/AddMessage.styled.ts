@@ -10,7 +10,7 @@ export const Wrapper = styled.div<{$color?: string}>`
   font-size: 16px;
   display: flex;
   flex-direction: column;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 2px dashed ${({$color}) => $color};
   background: ${({theme}) => theme.backgroundThird};
   box-shadow: ${({theme}) => theme.boxShadow};
