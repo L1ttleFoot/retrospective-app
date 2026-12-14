@@ -3,17 +3,20 @@ import {useEffect} from 'react';
 
 import {BASE_URL} from '@/consts/api';
 
-type EventPayload = {sectionId: string; fromSectionId?: string};
+type EventPayload = {sectionId?: string; fromSectionId?: string; boardId?: string};
 
-const MESSAGE_EVENTS: Record<string, (payload: EventPayload) => unknown[][]> = {
-	'message.created': (p) => [['messages', p.sectionId]],
-	'message.deleted': (p) => [['messages', p.sectionId]],
-	'message.updated': (p) => [['messages', p.sectionId]],
-	'message.moved': (p) => [
-		['messages', p.sectionId],
-		['messages', p.fromSectionId],
+type EventContext = {payload: EventPayload; boardId: string};
+
+const BOARD_EVENTS: Record<string, (ctx: EventContext) => unknown[][]> = {
+	'message.created': ({payload}) => [['messages', payload.sectionId]],
+	'message.deleted': ({payload}) => [['messages', payload.sectionId]],
+	'message.updated': ({payload}) => [['messages', payload.sectionId]],
+	'message.moved': ({payload}) => [
+		['messages', payload.sectionId],
+		['messages', payload.fromSectionId],
 	],
-	'reaction.setted': (p) => [['messages', p.sectionId]],
+	'reaction.setted': ({payload}) => [['messages', payload.sectionId]],
+	'board.updated': ({boardId}) => [['board', boardId]],
 };
 
 export const useBoardEvents = (boardId: string | null | undefined) => {
@@ -24,11 +27,11 @@ export const useBoardEvents = (boardId: string | null | undefined) => {
 
 		const eventSource = new EventSource(`${BASE_URL}/api/events/boards/${boardId}`);
 
-		for (const [name, getKeys] of Object.entries(MESSAGE_EVENTS)) {
+		for (const [name, getKeys] of Object.entries(BOARD_EVENTS)) {
 			eventSource.addEventListener(name, (event) => {
 				const payload: EventPayload = JSON.parse(event.data);
 
-				for (const queryKey of getKeys(payload)) {
+				for (const queryKey of getKeys({payload, boardId})) {
 					queryClient.invalidateQueries({queryKey});
 				}
 			});
