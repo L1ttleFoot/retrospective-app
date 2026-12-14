@@ -77,7 +77,7 @@ describe('useBoardData', () => {
 		expect(result.current.boardData).toBeUndefined();
 	});
 
-	it('при смене currentBoardId в store запрашивает секции новой доски', async () => {
+	it('при смене boardId в URL запрашивает секции новой доски', async () => {
 		const requested: string[] = [];
 		server.use(
 			http.get('*/api/boards/:boardId', ({request, params}) => {

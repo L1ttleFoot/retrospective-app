@@ -6,6 +6,7 @@ import {IconButton} from '@/ui/IconButton';
 
 import {deleteMessage} from '../../api';
 import {Message, Section} from '../../BoardSection.types';
+import {messagesKey, restoreMessages, updateMessages} from '../../messagesCache';
 
 type DeleteMessageProps = {messageId: Message['id']; sectionId: Section['id']};
 
@@ -14,25 +15,16 @@ export const DeleteMessage = ({messageId, sectionId}: DeleteMessageProps) => {
 
 	const {mutate} = useMutation({
 		mutationFn: deleteMessage,
-		onMutate: (variables) => {
-			const {messageId} = variables;
-
-			const previousData = queryClient.getQueryData(['messages', sectionId]) as {
-				messages: Message[];
-			};
-
-			queryClient.setQueryData(['messages', sectionId], (old: {messages: Message[]}) => ({
-				messages: old.messages.filter((message) => message.id !== messageId),
-			}));
-
-			return {previousData, sectionId};
-		},
-		onError: (_error, _, context) => {
-			queryClient.setQueryData(['messages', context?.sectionId], context?.previousData);
+		onMutate: ({messageId}) =>
+			updateMessages(queryClient, sectionId, (messages) =>
+				messages.filter((message) => message.id !== messageId),
+			),
+		onError: (_error, _vars, previousData) => {
+			restoreMessages(queryClient, sectionId, previousData);
 			toasts.error('Не удалось удалить сообщение');
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({queryKey: ['messages', sectionId]});
+			queryClient.invalidateQueries({queryKey: messagesKey(sectionId)});
 		},
 	});
 

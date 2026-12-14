@@ -1,6 +1,7 @@
 import {create} from 'zustand';
 
 import api, {authClient} from '@/src/api/axios';
+import {queryClient} from '@/src/app/queryClient';
 
 import {User} from '../shared/types/models';
 
@@ -26,6 +27,7 @@ export const useAuth = create<AuthStore>()((set) => ({
 		} catch (error) {
 			console.error('Failed to logout', error);
 		} finally {
+			queryClient.clear();
 			set(() => ({userData: undefined, isAuth: false}));
 		}
 	},

@@ -1,6 +1,5 @@
 export const theme = {
 	colors: {primary: '#52b788', secondary: '#3d3bee', default: '#adb5bd', error: 'tomato'},
-	currentTheme: 'light',
 };
 
 export const darkPalette = {
@@ -44,5 +43,3 @@ export const lightPalette = {
 
 	boxShadow: '0 4px 16px 0 rgba(61, 72, 108, 0.16)',
 };
-
-export const themePallets = {light: lightPalette, dark: darkPalette} as const;

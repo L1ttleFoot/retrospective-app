@@ -10,11 +10,12 @@ export const useBoardData = () => {
 		data: boardData,
 		isPending,
 		error,
+		refetch,
 	} = useQuery({
 		queryKey: ['board', currentBoardId],
 		queryFn: () => getBoard(currentBoardId ?? ''),
 		enabled: !!currentBoardId,
 	});
 
-	return {boardData, isPending, error};
+	return {boardData, isPending, error, refetch};
 };

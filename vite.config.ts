@@ -1,7 +1,6 @@
 import path from 'path';
 import babel from '@rolldown/plugin-babel';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
-import svgr from 'vite-plugin-svgr';
 import { configDefaults, defineConfig } from 'vitest/config';
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 
@@ -10,18 +9,15 @@ export default defineConfig({
         globals: true,
         environment: 'jsdom',
         setupFiles: './src/setupTests.ts',
+        css: true,
         exclude: [...configDefaults.exclude, 'tests/**'],
     },
     plugins: [
         vanillaExtractPlugin(),
         babel({
             presets: [reactCompilerPreset()],
-            plugins: [
-                ['babel-plugin-styled-components', { displayName: true, fileName: false }],
-            ],
         }),
         react(),
-        svgr(),
     ],
     server: {
         open: true,
@@ -50,7 +46,6 @@ export default defineConfig({
             '@/hooks': path.resolve(import.meta.dirname, './src/shared/hooks'),
             '@/consts': path.resolve(import.meta.dirname, './src/shared/consts'),
             '@/ui': path.resolve(import.meta.dirname, './src/shared/ui'),
-            '@/assets': path.resolve(import.meta.dirname, './src/assets'),
             '@/src': path.resolve(import.meta.dirname, './src'),
         },
     },

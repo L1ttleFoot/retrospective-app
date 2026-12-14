@@ -12,12 +12,11 @@ type AccountMenuProps = {
 	isAdmin: boolean;
 	onProfile: () => void;
 	onAdmin: () => void;
-	onAnalytics: () => void;
 	onLogout: () => void;
 };
 
 const renderMenu = (props: Partial<AccountMenuProps> = {}) => {
-	const handlers = {onProfile: vi.fn(), onAdmin: vi.fn(), onAnalytics: vi.fn(), onLogout: vi.fn()};
+	const handlers = {onProfile: vi.fn(), onAdmin: vi.fn(), onLogout: vi.fn()};
 
 	render(<AccountMenu name="Иван" isAdmin={false} {...handlers} {...props} />);
 
@@ -65,7 +64,6 @@ describe('AccountMenu', () => {
 		await user.click(screen.getByRole('button', {name: 'Меню пользователя: Иван'}));
 
 		expect(screen.queryByRole('button', {name: 'Админ-панель'})).not.toBeInTheDocument();
-		expect(screen.queryByRole('button', {name: 'Аналитика'})).not.toBeInTheDocument();
 	});
 
 	it('показывает админские пункты админу', async () => {
@@ -74,7 +72,7 @@ describe('AccountMenu', () => {
 
 		await user.click(screen.getByRole('button', {name: 'Меню пользователя: Иван'}));
 
-		expect(screen.getByRole('button', {name: 'Аналитика'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Админ-панель'})).toBeInTheDocument();
 		await user.click(screen.getByRole('button', {name: 'Админ-панель'}));
 		expect(handlers.onAdmin).toHaveBeenCalledTimes(1);
 	});

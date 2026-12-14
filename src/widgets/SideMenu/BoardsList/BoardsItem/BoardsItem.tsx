@@ -1,6 +1,7 @@
 import {autoUpdate, flip, offset, shift, useFloating} from '@floating-ui/react-dom';
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {Copy, CopyCheck, X} from 'lucide-react';
+import {motion} from 'motion/react';
 import {useEffect, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 
@@ -14,7 +15,7 @@ import {Spacer} from '@/ui/Spacer';
 import {formatDate} from '@/utils/dateUtils';
 
 import {deleteBoard} from '../../api';
-import * as Styled from './BoardsItem.styled';
+import * as styles from './BoardsItem.css';
 import {getBoardInitials} from './boardBadge';
 
 type BoardItem = {item: Board; index: number; setCurrent: () => void; collapsed?: boolean};
@@ -91,8 +92,9 @@ export const BoardsItem = (props: BoardItem) => {
 		e.preventDefault();
 		handleSelect();
 	};
+
 	return (
-		<Styled.BoardsItem
+		<motion.div
 			ref={refs.setReference}
 			initial={{x: '-20rem', opacity: 0}}
 			animate={{x: 0, opacity: 1}}
@@ -107,17 +109,16 @@ export const BoardsItem = (props: BoardItem) => {
 			role={collapsed ? 'button' : undefined}
 			tabIndex={collapsed ? 0 : undefined}
 			aria-label={collapsed ? item.title : undefined}
-			$isCurrent={item.id === currentBoardId}
-			$collapsed={collapsed}
+			className={styles.item({collapsed, current: item.id === currentBoardId})}
 		>
 			{collapsed ? (
-				<Styled.Initials>{getBoardInitials(item.title)}</Styled.Initials>
+				<span className={styles.initials}>{getBoardInitials(item.title)}</span>
 			) : (
 				<>
-					<Styled.Info>
-						<Styled.Label>{item.title}</Styled.Label>
-						<Styled.CreatedDate>{formatDate(item.createdAt)}</Styled.CreatedDate>
-					</Styled.Info>
+					<div className={styles.info}>
+						<span>{item.title}</span>
+						<span className={styles.createdDate}>{formatDate(item.createdAt)}</span>
+					</div>
 					<Spacer />
 					<IconButton
 						size="verySmall"
@@ -147,12 +148,17 @@ export const BoardsItem = (props: BoardItem) => {
 
 			<Portal>
 				{hovered && collapsed && (
-					<Styled.Tooltip ref={refs.setFloating} style={floatingStyles} role="tooltip">
+					<div
+						className={styles.tooltip}
+						ref={refs.setFloating}
+						style={floatingStyles}
+						role="tooltip"
+					>
 						{item.title ? `${item.title} • ` : ''}
 						{formatDate(item.createdAt)}
-					</Styled.Tooltip>
+					</div>
 				)}
 			</Portal>
-		</Styled.BoardsItem>
+		</motion.div>
 	);
 };

@@ -8,7 +8,7 @@ export const reactions = style({
 	alignItems: 'center',
 	gap: 10,
 	background: themeVars.backgroundFourth,
-	borderRadius: 10,
+	borderRadius: 12,
 	zIndex: 1000,
 	padding: 10,
 	boxShadow: '0 4px 16px 0 rgba(61, 72, 108, 0.16)',

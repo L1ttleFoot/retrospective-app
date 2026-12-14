@@ -1,11 +1,12 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
-import {ChangeEvent, useState} from 'react';
+import {CSSProperties, ChangeEvent, useState} from 'react';
 
 import {toasts} from '@/store/useToasts';
 
 import {createMessage} from '../api';
 import {Message} from '../BoardSection.types';
-import * as Styled from './AddMessage.styled';
+import {messagesKey, restoreMessages, updateMessages} from '../messagesCache';
+import * as styles from './AddMessage.css';
 
 type AddItemType = {sectionId: string; handleShowInput: (value: boolean) => void; color: string};
 
@@ -23,23 +24,33 @@ export const AddMessage = ({sectionId, handleShowInput, color}: AddItemType) => 
 		onMutate: (variables) => {
 			const {text, sectionId} = variables;
 
-			const previousData = queryClient.getQueryData(['messages', sectionId]) as {
-				messages: Message[];
+			const tempMessage: Message = {
+				id: 'tempId',
+				sectionId,
+				text,
+				color,
+				pinnedAt: null,
+				reactions: [],
+				createdAt: new Date(),
+				updatedAt: new Date(),
+				authorId: '',
+				ownerId: '',
 			};
 
-			queryClient.setQueryData(['messages', sectionId], (old: {messages: Message[]}) => ({
-				messages: [...old.messages, {text, sectionId, id: 'tempId', pinnedAt: null, reactions: []}],
-			}));
+			const previousData = updateMessages(queryClient, sectionId, (messages) => [
+				...messages,
+				tempMessage,
+			]);
 
 			return {previousData, sectionId};
 		},
 		onError: (_err, _vars, ctx) => {
-			if (ctx) queryClient.setQueryData(['messages', ctx.sectionId], ctx.previousData);
+			if (ctx) restoreMessages(queryClient, ctx.sectionId, ctx.previousData);
 			toasts.error('Произошла ошибка');
 		},
 		onSuccess: () => {
 			setText('');
-			queryClient.invalidateQueries({queryKey: ['messages', sectionId]});
+			queryClient.invalidateQueries({queryKey: messagesKey(sectionId)});
 		},
 	});
 
@@ -69,8 +80,9 @@ export const AddMessage = ({sectionId, handleShowInput, color}: AddItemType) => 
 	};
 
 	return (
-		<Styled.Wrapper $color={color}>
-			<Styled.Input
+		<div className={styles.wrapper} style={{'--accent': color} as CSSProperties}>
+			<textarea
+				className={styles.input}
 				autoFocus
 				value={text}
 				onChange={handleChange}
@@ -78,15 +90,6 @@ export const AddMessage = ({sectionId, handleShowInput, color}: AddItemType) => 
 				onKeyDown={handleEnter}
 				aria-label="add message text-area"
 			/>
-
-			{/* <Styled.ActionsArea $color={color}>
-				<IconButton size="verySmall" color="white">
-					<Send />
-				</IconButton>
-				<IconButton size="verySmall" color="white">
-					<X />
-				</IconButton>
-			</Styled.ActionsArea> */}
-		</Styled.Wrapper>
+		</div>
 	);
 };

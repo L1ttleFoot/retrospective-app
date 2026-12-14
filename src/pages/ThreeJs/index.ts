@@ -1,1 +1,0 @@
-export {ThreeJS} from './ThreeJS';

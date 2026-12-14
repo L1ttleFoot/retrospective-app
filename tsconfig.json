@@ -3,7 +3,6 @@
         "types": ["node"],
         "paths": {
             "@/ui/*": ["./src/shared/ui/*"],
-            "@/assets/*": ["./src/assets/*"],
             "@/utils/*": ["./src/shared/utils/*"],
             "@/hooks/*": ["./src/shared/hooks/*"],
             "@/consts/*": ["./src/shared/consts/*"],

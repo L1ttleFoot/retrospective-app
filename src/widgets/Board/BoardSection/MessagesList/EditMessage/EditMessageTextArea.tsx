@@ -5,6 +5,7 @@ import {toasts} from '@/store/useToasts';
 
 import {updateMessage} from '../../api';
 import {Message} from '../../BoardSection.types';
+import {messagesKey, restoreMessages, updateMessages} from '../../messagesCache';
 import * as style from './EditMessage.css';
 
 type EditMessageTextAreaProps = {
@@ -26,27 +27,18 @@ export const EditMessageTextArea = ({
 
 	const {mutate} = useMutation({
 		mutationFn: updateMessage,
-		onMutate: (variables) => {
-			const {messageId} = variables;
-
-			const previousData = queryClient.getQueryData(['messages', sectionId]) as {
-				messages: Message[];
-			};
-
-			queryClient.setQueryData(['messages', sectionId], (old: {messages: Message[]}) => ({
-				messages: old.messages.map((message) =>
-					message.id === messageId ? {...message, text: editedText} : message,
+		onMutate: (variables) =>
+			updateMessages(queryClient, sectionId, (messages) =>
+				messages.map((message) =>
+					message.id === variables.messageId ? {...message, text: editedText} : message,
 				),
-			}));
-
-			return {previousData, sectionId};
-		},
-		onError: (_error, _, context) => {
-			queryClient.setQueryData(['messages', context?.sectionId], context?.previousData);
+			),
+		onError: (_error, _vars, previousData) => {
+			restoreMessages(queryClient, sectionId, previousData);
 			toasts.error('Не удалось сохранить сообщение');
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({queryKey: ['messages', sectionId]});
+			queryClient.invalidateQueries({queryKey: messagesKey(sectionId)});
 		},
 	});
 

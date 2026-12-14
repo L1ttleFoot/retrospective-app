@@ -1,10 +1,12 @@
 import axios from 'axios';
 
+import {Button} from '@/ui/Button';
+
 import * as styles from './ErrorState.css';
 
-type ErrorStateProps = {error: unknown};
+type ErrorStateProps = {error: unknown; onRetry?: () => void};
 
-export const ErrorState = ({error}: ErrorStateProps) => {
+export const ErrorState = ({error, onRetry}: ErrorStateProps) => {
 	let errorMessage = 'Произошла непредвиденная ошибка';
 
 	if (axios.isAxiosError(error)) {
@@ -18,7 +20,12 @@ export const ErrorState = ({error}: ErrorStateProps) => {
 
 	return (
 		<div className={styles.errorState} role="alert">
-			{errorMessage}
+			<span>{errorMessage}</span>
+			{onRetry && (
+				<Button variant="outline" onClick={onRetry}>
+					Повторить
+				</Button>
+			)}
 		</div>
 	);
 };

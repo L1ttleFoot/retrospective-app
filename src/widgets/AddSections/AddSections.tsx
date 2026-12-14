@@ -1,5 +1,4 @@
 import {FormProvider, useForm} from 'react-hook-form';
-import {v4} from 'uuid';
 
 import {Divider} from '@/ui/Divider';
 import {Header} from '@/ui/Header/Header';
@@ -20,8 +19,18 @@ export const AddSections = ({handleClose}: AddSectionsProps) => {
 		mode: 'onSubmit',
 		defaultValues: {
 			sections: [
-				{id: v4(), title: 'Что было хорошо?', color: colorsList.green, boardId: currentBoardId},
-				{id: v4(), title: 'Что было плохо?', color: colorsList.red, boardId: currentBoardId},
+				{
+					id: crypto.randomUUID(),
+					title: 'Что было хорошо?',
+					color: colorsList.green,
+					boardId: currentBoardId,
+				},
+				{
+					id: crypto.randomUUID(),
+					title: 'Что было плохо?',
+					color: colorsList.red,
+					boardId: currentBoardId,
+				},
 			],
 		},
 	});

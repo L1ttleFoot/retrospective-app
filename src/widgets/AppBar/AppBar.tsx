@@ -44,7 +44,6 @@ export const AppBar = () => {
 					isAdmin={!!userData?.roles.includes('ADMIN')}
 					onProfile={() => navigate(ROUTES.PROFILE)}
 					onAdmin={() => navigate(ROUTES.ADMIN)}
-					onAnalytics={() => navigate(ROUTES.TEST)}
 					onLogout={handleLogout}
 				/>
 			) : (

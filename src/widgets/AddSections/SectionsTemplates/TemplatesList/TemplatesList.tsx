@@ -8,7 +8,7 @@ import {IconButton} from '@/ui/IconButton';
 import {Template} from '../../AddSections.types';
 import {deleteTemplate} from '../../api';
 import {useSectionsTemplatesData} from '../useSectionsTemplates';
-import * as Styled from './TemplatesList.styled';
+import * as styles from './TemplatesList.css';
 
 export const TemplatesList = () => {
 	const [isOpen, setIsOpen] = useState(false);
@@ -76,43 +76,53 @@ export const TemplatesList = () => {
 	};
 
 	return (
-		<Styled.TemplatesList ref={dropdownRef}>
-			<Styled.DropdownTrigger $isOpen={isOpen} onClick={() => setIsOpen((o) => !o)}>
-				<Styled.DropdownTriggerLabel>
+		<div className={styles.templatesList} ref={dropdownRef}>
+			<div className={styles.dropdownTrigger({open: isOpen})} onClick={() => setIsOpen((o) => !o)}>
+				<div className={styles.dropdownTriggerLabel}>
 					<LayoutTemplate />
 					{activeTemplate?.title ?? 'Выберите шаблон'}
-				</Styled.DropdownTriggerLabel>
-				<ChevronDown />
-			</Styled.DropdownTrigger>
+				</div>
+				<span className={styles.chevron({open: isOpen})}>
+					<ChevronDown />
+				</span>
+			</div>
 
 			{isOpen && (
-				<Styled.DropdownMenu>
+				<div className={styles.dropdownMenu}>
 					{templatesData.templates.length === 0 ? (
-						<Styled.EmptyState>
-							<LayoutTemplate size={22} />
-							<Styled.EmptyTitle>Нет сохраненных шаблонов</Styled.EmptyTitle>
-							<Styled.EmptySubtitle>
+						<div className={styles.emptyState}>
+							<span className={styles.emptyIcon}>
+								<LayoutTemplate size={22} />
+							</span>
+							<div className={styles.emptyTitle}>Нет сохраненных шаблонов</div>
+							<div className={styles.emptySubtitle}>
 								Настройте секции ниже и сохраните свой первый шаблон
-							</Styled.EmptySubtitle>
-						</Styled.EmptyState>
+							</div>
+						</div>
 					) : (
 						templatesData.templates.map((template) => (
-							<Styled.TemplateItem
+							<div
 								key={template.id}
-								$isSelected={selectedTemplate === template.id}
+								className={styles.templateItem({selected: selectedTemplate === template.id})}
 								onClick={() => handleSelect(template.id)}
 							>
-								<Styled.TemplateInfo>
-									<Styled.TemplateTitle>{template.title}</Styled.TemplateTitle>
-									<Styled.SectionTags>
+								<div className={styles.templateInfo}>
+									<div className={styles.templateTitle}>{template.title}</div>
+									<div className={styles.sectionTags}>
 										{template.sections.map((section, idx) => (
-											<Styled.SectionTag key={section.id ?? `${template.id}-${idx}`}>
-												<Styled.SectionDot $color={section.color} />
+											<div
+												className={styles.sectionTag}
+												key={section.id ?? `${template.id}-${idx}`}
+											>
+												<div
+													className={styles.sectionDot}
+													style={{backgroundColor: section.color}}
+												/>
 												<span>{section.title}</span>
-											</Styled.SectionTag>
+											</div>
 										))}
-									</Styled.SectionTags>
-								</Styled.TemplateInfo>
+									</div>
+								</div>
 								<IconButton
 									size="verySmall"
 									withTheme={true}
@@ -120,11 +130,11 @@ export const TemplatesList = () => {
 								>
 									<X />
 								</IconButton>
-							</Styled.TemplateItem>
+							</div>
 						))
 					)}
-				</Styled.DropdownMenu>
+				</div>
 			)}
-		</Styled.TemplatesList>
+		</div>
 	);
 };
