@@ -1,4 +1,5 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
+import {useLocation} from 'react-router-dom';
 
 import {ROUTES} from '@/consts/routes';
 import {useAuth} from '@/store/useAuth';
@@ -6,6 +7,7 @@ import {DropContext} from '@/ui/DND/DropContext';
 import {ErrorState} from '@/ui/ErrorState';
 import {LoadingSpiner} from '@/ui/LoadingSpiner';
 import {TextLink} from '@/ui/TextLink/TextLink';
+import {saveReturnUrl} from '@/utils/returnUrl';
 
 import {AddSectionsModal} from '../AddSections';
 import * as style from './Board.css';
@@ -22,6 +24,10 @@ export const Board = () => {
 	const {boardData, isPending, error} = useBoardData();
 
 	const {isAuth} = useAuth();
+
+	const location = useLocation();
+
+	const handleLogin = () => saveReturnUrl(location.pathname, location.search);
 
 	const currentBoardId = useBoardId();
 
@@ -92,7 +98,11 @@ export const Board = () => {
 							? 'Выберите доску из списка слева или создайте новую.'
 							: 'Чтобы создавать доски, войдите в аккаунт.'}
 					</p>
-					{!isAuth && <TextLink to={ROUTES.LOGIN}>Войти</TextLink>}
+					{!isAuth && (
+						<TextLink to={ROUTES.LOGIN} onClick={handleLogin}>
+							Войти
+						</TextLink>
+					)}
 				</div>
 			</div>
 		);

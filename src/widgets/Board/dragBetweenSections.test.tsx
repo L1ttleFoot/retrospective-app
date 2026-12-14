@@ -40,7 +40,14 @@ let elementUnderPointer: Element | null = null;
 describe('перенос карточки между секциями (интеграция BoardSection + DraggableOnDrag)', () => {
 	beforeEach(() => {
 		useAuth.setState({
-			userData: {id: OWNER_ID, username: 'u', token: 't', roles: [], isGuest: false},
+			userData: {
+				id: OWNER_ID,
+				username: 'u',
+				displayName: '',
+				token: 't',
+				roles: [],
+				isGuest: false,
+			},
 			isAuth: true,
 		});
 		document.elementFromPoint = () => elementUnderPointer;

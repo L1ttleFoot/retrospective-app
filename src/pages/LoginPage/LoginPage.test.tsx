@@ -11,7 +11,14 @@ import {render} from '@/utils/testUtils';
 
 import {LoginPage} from './LoginPage';
 
-const USER = {id: '1', username: 'ivan', token: 'token-123', roles: [], isGuest: false};
+const USER = {
+	id: '1',
+	username: 'ivan',
+	displayName: '',
+	token: 'token-123',
+	roles: [],
+	isGuest: false,
+};
 const ERROR_TEXT = 'Не удалось войти';
 
 type UserEvent = ReturnType<typeof userEvent.setup>;
@@ -46,6 +53,7 @@ describe('LoginPage', () => {
 		vi.stubEnv('VITE_TELEGRAM_CLIENT_ID', '123456789');
 		window.history.replaceState(null, '', '/login');
 		localStorage.clear();
+		sessionStorage.clear();
 		useAuth.setState({userData: undefined, isAuth: false});
 		useToast.setState({toasts: []});
 	});
@@ -166,6 +174,41 @@ describe('LoginPage', () => {
 			await submitForm(user);
 
 			expect(await screen.findByText('home page')).toBeInTheDocument();
+			expect(window.location.pathname).toBe('/');
+		});
+
+		it('возвращает на сохранённый адрес с ?id после входа', async () => {
+			sessionStorage.setItem('returnUrl', '/?id=abc');
+			server.use(http.post('*/api/auth/login', () => HttpResponse.json(USER)));
+			const user = userEvent.setup();
+			renderLogin();
+
+			await submitForm(user);
+
+			await waitFor(() => expect(useAuth.getState().isAuth).toBe(true));
+			expect(`${window.location.pathname}${window.location.search}`).toBe('/?id=abc');
+		});
+
+		it('возвращает на сохранённый адрес с ?id после входа через Telegram', async () => {
+			sessionStorage.setItem('returnUrl', '/?id=abc');
+			window.Telegram = {Login: {auth: (_options, cb) => cb({id_token: 'test-jwt'})}};
+			server.use(http.post('*/api/auth/telegram', () => HttpResponse.json(USER)));
+			const user = userEvent.setup();
+			renderLogin();
+
+			await user.click(screen.getByRole('button', {name: /войти через telegram/i}));
+
+			await waitFor(() => expect(useAuth.getState().isAuth).toBe(true));
+			expect(`${window.location.pathname}${window.location.search}`).toBe('/?id=abc');
+		});
+
+		it('уводит на главную, если сохранён сам адрес логина', () => {
+			sessionStorage.setItem('returnUrl', '/login');
+			useAuth.setState({userData: USER, isAuth: true});
+
+			renderLogin();
+
+			expect(screen.getByText('home page')).toBeInTheDocument();
 			expect(window.location.pathname).toBe('/');
 		});
 
