@@ -32,7 +32,7 @@ describe('Board', () => {
 			},
 		);
 		useAuth.setState({
-			userData: {id: 'u1', username: 'u', token: 't', roles: [], isGuest: false},
+			userData: {id: 'u1', username: 'u', displayName: '', token: 't', roles: [], isGuest: false},
 			isAuth: true,
 		});
 	});
@@ -40,6 +40,19 @@ describe('Board', () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();
 		window.history.replaceState(null, '', '/');
+		sessionStorage.clear();
+	});
+
+	it('гость: ссылка «Войти» сохраняет текущий адрес и ведёт на логин', () => {
+		useAuth.setState({userData: undefined, isAuth: false});
+
+		window.history.replaceState(null, '', '/');
+		render(<Board />);
+
+		fireEvent.click(screen.getByRole('link', {name: 'Войти'}));
+
+		expect(sessionStorage.getItem('returnUrl')).toBe('/');
+		expect(window.location.pathname).toBe('/login');
 	});
 
 	it('показывает индикатор загрузки, пока секции не загрузились', () => {
