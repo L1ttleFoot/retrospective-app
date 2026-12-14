@@ -72,17 +72,19 @@ export const EditBoard = ({board, handleClose}: EditBoardProps) => {
 		mutate(normalized);
 	};
 
-	// возвращаем удалённые строки на место, сохраняя правки оставшихся
+	// «Отмена» отменяет только удаление: правки и новые строки остаются,
+	// удалённые возвращаются на исходные позиции, новые — в конец
 	const handleCancelPending = () => {
 		if (!pending) return;
 
-		reset({
-			title: pending.title,
-			sections: board.sections.map(
-				({id, title, color}) =>
-					pending.sections.find((item) => item.id === id) ?? {id, title, color},
-			),
-		});
+		const restored = board.sections.map(
+			(orig) => pending.sections.find((item) => item.id === orig.id) ?? orig,
+		);
+		const added = pending.sections.filter(
+			(item) => !board.sections.some((orig) => orig.id === item.id),
+		);
+
+		reset({title: pending.title, sections: [...restored, ...added]});
 		setPending(null);
 	};
 

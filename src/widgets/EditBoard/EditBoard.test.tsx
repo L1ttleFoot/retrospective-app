@@ -98,7 +98,21 @@ describe('EditBoard', () => {
 		fireEvent.change(screen.getByLabelText('Название доски'), {target: {value: '   '}});
 		fireEvent.click(screen.getByRole('button', {name: 'Сохранить'}));
 
-		await waitFor(() => expect(putBodies).toHaveLength(0));
+		await waitFor(() =>
+			expect(screen.getByLabelText('Название доски')).toHaveAttribute('aria-invalid', 'true'),
+		);
+		expect(putBodies).toHaveLength(0);
+	});
+
+	it('не отправляет доску с названием секции из пробелов', async () => {
+		render(<EditBoard board={board} handleClose={() => {}} />);
+
+		const sectionTitle = screen.getByLabelText('Название секции «Что улучшить?»');
+		fireEvent.change(sectionTitle, {target: {value: '   '}});
+		fireEvent.click(screen.getByRole('button', {name: 'Сохранить'}));
+
+		await waitFor(() => expect(sectionTitle).toHaveAttribute('aria-invalid', 'true'));
+		expect(putBodies).toHaveLength(0);
 	});
 
 	it('блокирует сохранение, пока идёт запрос', async () => {
@@ -154,6 +168,22 @@ describe('EditBoard', () => {
 
 		expect(screen.queryByText('Удаление секций')).not.toBeInTheDocument();
 		expect(screen.getByDisplayValue('Что улучшить?')).toBeInTheDocument();
+		expect(putBodies).toHaveLength(0);
+	});
+
+	it('«Отмена» на шаге удаления сохраняет добавленные секции', async () => {
+		render(<EditBoard board={board} handleClose={() => {}} />);
+
+		fireEvent.click(screen.getByRole('button', {name: 'Добавить секцию'}));
+		fireEvent.change(screen.getByLabelText('Название секции'), {target: {value: 'Идеи'}});
+		fireEvent.click(screen.getByRole('button', {name: 'Удалить секцию «Что улучшить?»'}));
+		fireEvent.click(screen.getByRole('button', {name: 'Сохранить'}));
+
+		await screen.findByText('Удаление секций');
+		fireEvent.click(screen.getByRole('button', {name: 'Отмена'}));
+
+		expect(screen.getByDisplayValue('Что улучшить?')).toBeInTheDocument();
+		expect(screen.getByDisplayValue('Идеи')).toBeInTheDocument();
 		expect(putBodies).toHaveLength(0);
 	});
 
