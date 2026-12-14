@@ -41,6 +41,7 @@ describe('Board', () => {
 		vi.unstubAllGlobals();
 		window.history.replaceState(null, '', '/');
 		sessionStorage.clear();
+		document.getElementById('modal-root')?.remove();
 	});
 
 	it('гость: ссылка «Войти» сохраняет текущий адрес и ведёт на логин', () => {
@@ -139,5 +140,48 @@ describe('Board', () => {
 
 		expect(await screen.findByRole('button', {name: 'Разблокировать'})).toBeInTheDocument();
 		expect(screen.queryByRole('button', {name: 'add-message'})).toBeNull();
+	});
+
+	it('владелец открывает настройки доски кнопкой «Редактировать»', async () => {
+		const modalRoot = document.createElement('div');
+		modalRoot.id = 'modal-root';
+		document.body.append(modalRoot);
+
+		server.use(
+			http.get('*/api/boards/:boardId', () =>
+				HttpResponse.json(
+					boardResponse({sections: [{id: 's1', title: 'Плюсы', color: '#ffd700', boardId: 'b1'}]}),
+				),
+			),
+			http.get('*/api/sections/:sectionId/messages', () => HttpResponse.json({messages: []})),
+		);
+
+		renderBoard();
+
+		fireEvent.click(await screen.findByRole('button', {name: 'Редактировать'}));
+
+		expect(await screen.findByText('Настройки доски')).toBeInTheDocument();
+
+		modalRoot.remove();
+	});
+
+	it('участник не видит кнопку «Редактировать»', async () => {
+		useAuth.setState({
+			userData: {id: 'u2', username: 'u2', displayName: '', token: 't', roles: [], isGuest: false},
+			isAuth: true,
+		});
+		server.use(
+			http.get('*/api/boards/:boardId', () =>
+				HttpResponse.json(
+					boardResponse({sections: [{id: 's1', title: 'Плюсы', color: '#ffd700', boardId: 'b1'}]}),
+				),
+			),
+			http.get('*/api/sections/:sectionId/messages', () => HttpResponse.json({messages: []})),
+		);
+
+		renderBoard();
+
+		expect(await screen.findByText('Плюсы')).toBeInTheDocument();
+		expect(screen.queryByRole('button', {name: 'Редактировать'})).toBeNull();
 	});
 });
