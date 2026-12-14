@@ -127,6 +127,49 @@ describe('EditBoard', () => {
 		expect((putBodies[0] as {sections: {color: string}[]}).sections[0].color).toBe('#ffc300');
 	});
 
+	it('просит подтверждение при удалении существующей секции', async () => {
+		render(<EditBoard board={board} handleClose={() => {}} />);
+
+		fireEvent.click(screen.getByRole('button', {name: 'Удалить секцию «Что улучшить?»'}));
+		fireEvent.click(screen.getByRole('button', {name: 'Сохранить'}));
+
+		expect(await screen.findByText('Удаление секций')).toBeInTheDocument();
+		// «?» в названии секции — обычный символ, в регэкспе его надо экранировать
+		expect(screen.getByText(/«Что улучшить\?»/)).toBeInTheDocument();
+		expect(putBodies).toHaveLength(0);
+
+		fireEvent.click(screen.getByRole('button', {name: 'Сохранить и удалить'}));
+
+		await waitFor(() => expect(putBodies).toHaveLength(1));
+		expect((putBodies[0] as {sections: {id: string}[]}).sections.map((s) => s.id)).toEqual(['s1']);
+	});
+
+	it('«Отмена» на шаге удаления возвращает форму без запроса', async () => {
+		render(<EditBoard board={board} handleClose={() => {}} />);
+
+		fireEvent.click(screen.getByRole('button', {name: 'Удалить секцию «Что улучшить?»'}));
+		fireEvent.click(screen.getByRole('button', {name: 'Сохранить'}));
+		await screen.findByText('Удаление секций');
+		fireEvent.click(screen.getByRole('button', {name: 'Отмена'}));
+
+		expect(screen.queryByText('Удаление секций')).not.toBeInTheDocument();
+		expect(screen.getByDisplayValue('Что улучшить?')).toBeInTheDocument();
+		expect(putBodies).toHaveLength(0);
+	});
+
+	it('позволяет удалить все секции и предупреждает об этом', async () => {
+		render(<EditBoard board={board} handleClose={() => {}} />);
+
+		fireEvent.click(screen.getByRole('button', {name: 'Удалить секцию «Что было хорошо?»'}));
+		fireEvent.click(screen.getByRole('button', {name: 'Удалить секцию «Что улучшить?»'}));
+		fireEvent.click(screen.getByRole('button', {name: 'Сохранить'}));
+
+		fireEvent.click(await screen.findByRole('button', {name: 'Сохранить и удалить'}));
+
+		await waitFor(() => expect(putBodies).toHaveLength(1));
+		expect((putBodies[0] as {sections: unknown[]}).sections).toEqual([]);
+	});
+
 	it('не закрывает окно и не теряет правки при ошибке', async () => {
 		const handleClose = vi.fn();
 		server.use(

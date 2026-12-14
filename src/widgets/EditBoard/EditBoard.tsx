@@ -1,5 +1,6 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {PlusCircle, X} from 'lucide-react';
+import {useState} from 'react';
 import {useFieldArray, useForm, useWatch} from 'react-hook-form';
 
 import {toasts} from '@/store/useToasts';
@@ -23,11 +24,13 @@ export type EditBoardProps = {board: TBoard; handleClose: () => void};
 
 export const EditBoard = ({board, handleClose}: EditBoardProps) => {
 	const queryClient = useQueryClient();
+	const [pending, setPending] = useState<EditBoardForm | null>(null);
 
 	const {
 		control,
 		register,
 		handleSubmit,
+		reset,
 		setValue,
 		formState: {errors},
 	} = useForm<EditBoardForm>({
@@ -43,7 +46,7 @@ export const EditBoard = ({board, handleClose}: EditBoardProps) => {
 	const watchedSections = useWatch({control, name: 'sections'}) ?? [];
 
 	const {mutate, isPending} = useMutation({
-		mutationFn: updateBoardStructure,
+		mutationFn: (values: EditBoardForm) => updateBoardStructure({boardId: board.id, ...values}),
 		onSuccess: () => {
 			queryClient.invalidateQueries({queryKey: ['board', board.id]});
 			queryClient.invalidateQueries({queryKey: ['boards']});
@@ -52,12 +55,35 @@ export const EditBoard = ({board, handleClose}: EditBoardProps) => {
 		onError: () => toasts.error('Не удалось сохранить доску'),
 	});
 
+	const removedSections = (data: EditBoardForm) =>
+		board.sections.filter((section) => !data.sections.some((item) => item.id === section.id));
+
 	const onSubmit = (data: EditBoardForm) => {
-		mutate({
-			boardId: board.id,
+		const normalized = {
 			title: data.title.trim(),
 			sections: data.sections.map(({id, title, color}) => ({id, title: title.trim(), color})),
+		};
+
+		if (removedSections(normalized).length) {
+			setPending(normalized);
+			return;
+		}
+
+		mutate(normalized);
+	};
+
+	// возвращаем удалённые строки на место, сохраняя правки оставшихся
+	const handleCancelPending = () => {
+		if (!pending) return;
+
+		reset({
+			title: pending.title,
+			sections: board.sections.map(
+				({id, title, color}) =>
+					pending.sections.find((item) => item.id === id) ?? {id, title, color},
+			),
 		});
+		setPending(null);
 	};
 
 	const onAdd = () => {
@@ -71,66 +97,93 @@ export const EditBoard = ({board, handleClose}: EditBoardProps) => {
 	return (
 		<Portal>
 			<Backdrop onClose={handleClose}>
-				<form className={style.editBoard} onSubmit={handleSubmit(onSubmit)}>
-					<Header title="Настройки доски" subtitle="Название и секции" />
-					<Divider />
+				{pending ? (
+					<div className={style.editBoard}>
+						<Header title="Удаление секций" subtitle="Действие нельзя отменить" />
+						<Divider />
 
-					<Input
-						label="Название доски"
-						{...register('title', {required: true, validate: (value) => value.trim().length > 0})}
-						error={!!errors.title}
-					/>
+						<p className={style.confirmText}>
+							Вместе с секциями{' '}
+							{removedSections(pending)
+								.map(({title}) => `«${title}»`)
+								.join(', ')}{' '}
+							удалятся все их сообщения.
+						</p>
 
-					<div className={style.sectionsConfig}>
-						{fields.map((field, index) => {
-							const title = watchedSections[index]?.title ?? '';
+						<Divider />
 
-							return (
-								<div className={style.sectionConfigRow} key={field.key}>
-									<Input
-										aria-label={title ? `Название секции «${title}»` : 'Название секции'}
-										{...register(`sections.${index}.title`, {
-											required: true,
-											validate: (value) => value.trim().length > 0,
-										})}
-										error={!!errors.sections?.[index]?.title}
-									/>
-									<ColorPicker
-										currentColor={watchedSections[index]?.color}
-										index={index}
-										setColor={setColor}
-										label={`Цвет секции «${title}»`}
-									/>
+						<div className={style.controlButtons}>
+							<Button variant="outline" type="button" onClick={handleCancelPending}>
+								Отмена
+							</Button>
 
-									<IconButton
-										size="verySmall"
-										withTheme={true}
-										aria-label={`Удалить секцию «${title}»`}
-										onClick={() => remove(index)}
-									>
-										<X />
-									</IconButton>
-								</div>
-							);
-						})}
-
-						<Button variant="outline" type="button" fullWidth onClick={onAdd}>
-							<PlusCircle /> Добавить секцию
-						</Button>
+							<Button type="button" disabled={isPending} onClick={() => mutate(pending)}>
+								Сохранить и удалить
+							</Button>
+						</div>
 					</div>
+				) : (
+					<form className={style.editBoard} onSubmit={handleSubmit(onSubmit)}>
+						<Header title="Настройки доски" subtitle="Название и секции" />
+						<Divider />
 
-					<Divider />
+						<Input
+							label="Название доски"
+							{...register('title', {required: true, validate: (value) => value.trim().length > 0})}
+							error={!!errors.title}
+						/>
 
-					<div className={style.controlButtons}>
-						<Button variant="outline" type="button" onClick={handleClose}>
-							Отмена
-						</Button>
+						<div className={style.sectionsConfig}>
+							{fields.map((field, index) => {
+								const title = watchedSections[index]?.title ?? '';
 
-						<Button type="submit" disabled={isPending}>
-							Сохранить
-						</Button>
-					</div>
-				</form>
+								return (
+									<div className={style.sectionConfigRow} key={field.key}>
+										<Input
+											aria-label={title ? `Название секции «${title}»` : 'Название секции'}
+											{...register(`sections.${index}.title`, {
+												required: true,
+												validate: (value) => value.trim().length > 0,
+											})}
+											error={!!errors.sections?.[index]?.title}
+										/>
+										<ColorPicker
+											currentColor={watchedSections[index]?.color}
+											index={index}
+											setColor={setColor}
+											label={`Цвет секции «${title}»`}
+										/>
+
+										<IconButton
+											size="verySmall"
+											withTheme={true}
+											aria-label={`Удалить секцию «${title}»`}
+											onClick={() => remove(index)}
+										>
+											<X />
+										</IconButton>
+									</div>
+								);
+							})}
+
+							<Button variant="outline" type="button" fullWidth onClick={onAdd}>
+								<PlusCircle /> Добавить секцию
+							</Button>
+						</div>
+
+						<Divider />
+
+						<div className={style.controlButtons}>
+							<Button variant="outline" type="button" onClick={handleClose}>
+								Отмена
+							</Button>
+
+							<Button type="submit" disabled={isPending}>
+								Сохранить
+							</Button>
+						</div>
+					</form>
+				)}
 			</Backdrop>
 		</Portal>
 	);

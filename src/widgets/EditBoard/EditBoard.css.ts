@@ -51,3 +51,5 @@ export const controlButtons = style({
 	gap: 5,
 	width: '100%',
 });
+
+export const confirmText = style({margin: 0, color: themeVars.color, lineHeight: 1.5});
