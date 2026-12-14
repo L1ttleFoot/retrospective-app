@@ -12,7 +12,12 @@ import {TextLink} from '@/ui/TextLink/TextLink';
 
 import * as style from './RegisterPage.css';
 
-type RegisterInputs = {username: string; password: string; confirmPassword: string};
+type RegisterInputs = {
+	username: string;
+	displayName: string;
+	password: string;
+	confirmPassword: string;
+};
 
 export const RegisterPage = () => {
 	const {
@@ -22,7 +27,7 @@ export const RegisterPage = () => {
 		watch,
 	} = useForm<RegisterInputs>({
 		mode: 'onChange',
-		defaultValues: {username: '', password: '', confirmPassword: ''},
+		defaultValues: {username: '', displayName: '', password: '', confirmPassword: ''},
 	});
 
 	const navigate = useNavigate();
@@ -30,11 +35,11 @@ export const RegisterPage = () => {
 	const [error, setError] = useState<{error: string | undefined}>({error: undefined});
 	const [isPending, setPending] = useState(false);
 
-	const onSubmit: SubmitHandler<RegisterInputs> = async ({username, password}) => {
+	const onSubmit: SubmitHandler<RegisterInputs> = async ({username, displayName, password}) => {
 		setPending(true);
 
 		try {
-			await api.post('/api/auth/register', {username, password});
+			await api.post('/api/auth/register', {username, password, displayName: displayName.trim()});
 			navigate('/login');
 		} catch (e) {
 			if ((e as AxiosError).response?.data) {
@@ -64,6 +69,13 @@ export const RegisterPage = () => {
 					error={!!errors.username}
 					errorText={errors.username?.message}
 					{...register('username', {required: 'Введите логин'})}
+				/>
+				<Input
+					id="displayName"
+					label="Отображаемое имя"
+					autoComplete="nickname"
+					maxLength={50}
+					{...register('displayName')}
 				/>
 				<PasswordInput
 					id="password"

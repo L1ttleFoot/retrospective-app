@@ -61,4 +61,8 @@ export const rightSlot = style({
 
 export const label = style({fontSize: 13, color: themeVars.colorSecond});
 
+export const requiredLabel = style({
+	selectors: {'&::after': {content: '"*"', marginLeft: 2, color: themeVars.colors.error}},
+});
+
 export const errorText = style({fontSize: 12, lineHeight: 1.3, color: themeVars.colors.error});

@@ -17,7 +17,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 		return (
 			<div className={style.inputWrapper}>
 				{label && (
-					<label className={style.label} htmlFor={id}>
+					<label
+						className={props.required ? `${style.label} ${style.requiredLabel}` : style.label}
+						htmlFor={id}
+					>
 						{label}
 					</label>
 				)}

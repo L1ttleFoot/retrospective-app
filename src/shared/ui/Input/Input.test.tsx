@@ -29,4 +29,10 @@ describe('input component', () => {
 		expect(input).toBeInTheDocument();
 		expect(input).toHaveAttribute('name', 'email');
 	});
+
+	it('помечает обязательное поле звёздочкой, не добавляя её в доступное имя', () => {
+		render(<Input id="login" label="Логин" required />);
+
+		expect(screen.getByLabelText('Логин')).toBeRequired();
+	});
 });

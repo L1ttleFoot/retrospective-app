@@ -8,12 +8,12 @@ import {render} from '@/utils/testUtils';
 
 import {ProtectedRoute} from './ProtectedRoute';
 
-const renderWithRoutes = () =>
+const renderWithRoutes = (allowedRoles?: string[]) =>
 	render(
 		<Routes>
 			<Route
 				path="/"
-				element={<ProtectedRoute element={<div>secret</div>} allowedRoles={['admin']} />}
+				element={<ProtectedRoute element={<div>secret</div>} allowedRoles={allowedRoles} />}
 			/>
 			<Route path="/login" element={<div>login page</div>} />
 			<Route path={ROUTES.FORBIDDEN} element={<div>forbidden page</div>} />
@@ -22,7 +22,14 @@ const renderWithRoutes = () =>
 
 const setUser = (roleValue: string) =>
 	useAuth.setState({
-		userData: {id: '1', username: 'test', token: 't', isGuest: false, roles: [roleValue]},
+		userData: {
+			id: '1',
+			username: 'test',
+			displayName: '',
+			token: 't',
+			isGuest: false,
+			roles: [roleValue],
+		},
 	});
 
 describe('ProtectedRoute', () => {
@@ -32,22 +39,29 @@ describe('ProtectedRoute', () => {
 		window.history.replaceState(null, '', '/');
 	});
 
-	it('redirects to login when user is not authorized', () => {
+	it('гость без списка ролей уходит на страницу входа', () => {
 		renderWithRoutes();
 
 		expect(screen.getByText('login page')).toBeInTheDocument();
 	});
 
-	it('renders element when user has allowed role', () => {
-		setUser('admin');
+	it('авторизованный без списка ролей видит контент', () => {
+		setUser('user');
 		renderWithRoutes();
 
 		expect(screen.getByText('secret')).toBeInTheDocument();
 	});
 
-	it('redirects to forbidden page when user role is not allowed', () => {
+	it('авторизованный с нужной ролью видит контент', () => {
+		setUser('admin');
+		renderWithRoutes(['admin']);
+
+		expect(screen.getByText('secret')).toBeInTheDocument();
+	});
+
+	it('авторизованный без нужной роли видит страницу 403', () => {
 		setUser('user');
-		renderWithRoutes();
+		renderWithRoutes(['admin']);
 
 		expect(screen.getByText('forbidden page')).toBeInTheDocument();
 	});

@@ -12,6 +12,8 @@ import {ProtectedRoute} from '@/ui/ProtectedRoute';
 
 import {LoginPage} from '../pages/LoginPage';
 import {MainPage} from '../pages/MainPage';
+import {ProfilePage} from '../pages/ProfilePage';
+import {MainLayout} from './Layouts/MainLayout';
 
 const Test = lazy(() => import('../pages/TestPage').then(({Test}) => ({default: Test})));
 const SomeTestPage = lazy(() =>
@@ -23,17 +25,20 @@ export function Router() {
 	return (
 		<Suspense fallback={<LoadingSpiner />}>
 			<Routes>
-				<Route
-					path={ROUTES.ADMIN}
-					element={<ProtectedRoute element={<AdminPage />} allowedRoles={[ROLES.ADMIN]} />}
-				/>
+				<Route element={<MainLayout />}>
+					<Route path={ROUTES.HOME} element={<MainPage />} />
+					<Route path={ROUTES.PROFILE} element={<ProtectedRoute element={<ProfilePage />} />} />
+					<Route
+						path={ROUTES.ADMIN}
+						element={<ProtectedRoute element={<AdminPage />} allowedRoles={[ROLES.ADMIN]} />}
+					/>
+					<Route path={ROUTES.TEST} element={<Test />} />
+					<Route path={'/test1'} element={<SomeTestPage />} />
+					<Route path={'/three'} element={<ThreeJS />} />
+				</Route>
 				<Route path={ROUTES.REGISTER} element={<RegisterPage />} />
 				<Route path={ROUTES.LOGIN} element={<LoginPage />} />
-				<Route path={ROUTES.TEST} element={<Test />} />
-				<Route path={ROUTES.HOME} element={<MainPage />} />
 				<Route path={ROUTES.FORBIDDEN} element={<ForbidenPage />} />
-				<Route path={'/test1'} element={<SomeTestPage />} />
-				<Route path={'/three'} element={<ThreeJS />} />
 				<Route path="*" element={<NotFoundPage />} />
 			</Routes>
 		</Suspense>

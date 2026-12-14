@@ -1,7 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 
 import {Chart} from '@/src/pages/TestPage/Chart';
-import {AppBar} from '@/src/widgets/AppBar';
 
 import {DebouncePlace} from './DebouncePlace';
 import * as style from './TestPage.css';
@@ -52,7 +51,6 @@ export const Test = () => {
 
 	return (
 		<div className={style.wrapper}>
-			<AppBar />
 			<div className={style.template}>
 				<div className={style.chartWrapper} ref={ref}>
 					<Chart data={data} dimensions={dimensions} />

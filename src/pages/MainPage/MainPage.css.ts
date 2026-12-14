@@ -15,7 +15,7 @@ export const wrapper = style({
 });
 
 export const main = style({
-	height: '100%',
+	flex: 1,
 	width: '100%',
 	display: 'flex',
 	gap: '10px',

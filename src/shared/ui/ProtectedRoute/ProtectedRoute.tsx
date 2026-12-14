@@ -4,16 +4,18 @@ import {Navigate} from 'react-router-dom';
 import {ROUTES} from '@/consts/routes';
 import {useAuth} from '@/store/useAuth';
 
-type ProtectedRoute = {element: ReactElement; allowedRoles: string[]};
+type ProtectedRouteProps = {element: ReactElement; allowedRoles?: string[]};
 
-export const ProtectedRoute = ({element, allowedRoles}: ProtectedRoute) => {
+export const ProtectedRoute = ({element, allowedRoles}: ProtectedRouteProps) => {
 	const {userData} = useAuth();
 
 	if (!userData) {
 		return <Navigate to="/login" replace />;
 	}
 
-	const hasAccess = userData?.roles.some((role) => allowedRoles.includes(role));
+	const hasAccess = allowedRoles
+		? userData.roles.some((role) => allowedRoles.includes(role))
+		: true;
 
 	return hasAccess ? element : <Navigate to={ROUTES.FORBIDDEN} replace />;
 };
