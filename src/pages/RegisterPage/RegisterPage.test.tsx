@@ -25,9 +25,12 @@ const renderRegister = () =>
 
 const fillForm = async (
 	user: UserEvent,
-	{username = 'ivan', password = 'secret', confirm = 'secret'} = {},
+	{username = 'ivan', displayName = '', password = 'secret', confirm = 'secret'} = {},
 ) => {
 	await user.type(screen.getByLabelText('Логин'), username);
+	if (displayName) {
+		await user.type(screen.getByLabelText('Отображаемое имя'), displayName);
+	}
 	await user.type(screen.getByLabelText('Пароль'), password);
 	await user.type(screen.getByLabelText('Повторите пароль'), confirm);
 };
@@ -127,7 +130,7 @@ describe('RegisterPage', () => {
 	});
 
 	describe('успешная регистрация', () => {
-		it('отправляет POST на /api/auth/register только с username и password', async () => {
+		it('отправляет POST на /api/auth/register с username, password и обрезанным displayName', async () => {
 			let captured: {method: string; url: string; body: unknown} | null = null;
 			server.use(
 				http.post('*/api/auth/register', async ({request}) => {
@@ -138,14 +141,34 @@ describe('RegisterPage', () => {
 			const user = userEvent.setup();
 			renderRegister();
 
-			await submitForm(user);
+			await fillForm(user, {displayName: '  Иван  '});
+			await user.click(screen.getByRole('button', {name: 'Создать аккаунт'}));
 
 			await waitFor(() => expect(captured).not.toBeNull());
 			expect(captured).toMatchObject({
 				method: 'POST',
-				body: {username: 'ivan', password: 'secret'},
+				body: {username: 'ivan', password: 'secret', displayName: 'Иван'},
 			});
 			expect((captured as unknown as {url: string}).url).toMatch(/\/api\/auth\/register$/);
+		});
+
+		it('отправляет пустой displayName, если поле не заполнено', async () => {
+			let captured: {body: unknown} | null = null;
+			server.use(
+				http.post('*/api/auth/register', async ({request}) => {
+					captured = {body: await request.json()};
+					return new HttpResponse(null, {status: 201});
+				}),
+			);
+			const user = userEvent.setup();
+			renderRegister();
+
+			await submitForm(user);
+
+			await waitFor(() => expect(captured).not.toBeNull());
+			expect(captured).toMatchObject({
+				body: {username: 'ivan', password: 'secret', displayName: ''},
+			});
 		});
 
 		it('перенаправляет на /login после регистрации', async () => {

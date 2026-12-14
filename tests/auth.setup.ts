@@ -10,14 +10,13 @@ setup('authenticate', async ({ page }) => {
     response.url().includes('/api/auth') && response.status() === 200
   );
 
-  await page.click('button');
+  await page.getByRole('button', {name: 'Войти', exact: true}).click();
   await loginResponse;
 
   await page.waitForURL('**/'); 
 
-  const logoutButton = page.getByLabel('logout-button');
-
-  await expect(logoutButton).toBeVisible();
+  await page.getByRole('button', { name: /Меню пользователя/ }).click();
+  await expect(page.getByRole('button', { name: 'Выйти' })).toBeVisible();
 
   await page.context().storageState({ path: 'auth.json' });
 });
