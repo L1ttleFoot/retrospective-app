@@ -55,7 +55,7 @@ export const MessageItem = (props: BoardSection) => {
 
 	if (isEdit) {
 		return (
-			<Styled.MessageItem $color={color} $isPinned={false}>
+			<Styled.MessageItem $color={color} $isPinned={false} $isEditing>
 				<EditMessageTextArea
 					text={text}
 					handleEditField={handleEditField}
@@ -99,6 +99,7 @@ export const MessageItem = (props: BoardSection) => {
 
 					{canPin && <PinMessage pinnedAt={pinnedAt} messageId={id} sectionId={sectionId} />}
 					{canEdit && <EditMessage handleClick={handleEditField} />}
+					{canEdit && canDelete && <Styled.ActionsDivider />}
 					{canDelete && <DeleteMessage messageId={id} sectionId={sectionId} />}
 				</Styled.ActionsArea>
 			)}

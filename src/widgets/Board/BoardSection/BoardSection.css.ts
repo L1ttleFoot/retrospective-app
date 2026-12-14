@@ -24,7 +24,7 @@ export const boardSectionBody = recipe({
 		height: '100%',
 		minHeight: 50,
 		display: 'grid',
-		gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
+		gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
 		gap: 10,
 		alignContent: 'start',
 		transition: 'background-color 200ms ease-in-out, min-height 200ms ease-in-out',

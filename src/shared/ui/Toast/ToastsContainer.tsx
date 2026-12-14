@@ -11,7 +11,7 @@ export const ToastsContainer = () => {
 
 	return (
 		<Portal portalId="toast-root">
-			<div className={style.toastsContainer}>
+			<div className={style.toastsContainer} role="status" aria-live="polite">
 				<AnimatePresence initial={false}>
 					{toasts.map((toast) => (
 						<motion.div
