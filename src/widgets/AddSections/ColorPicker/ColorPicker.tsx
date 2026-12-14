@@ -10,9 +10,10 @@ type ColorPickerProps = {
 	currentColor: string;
 	index: number;
 	setColor: (index: number, color: string) => void;
+	label?: string;
 };
 
-export const ColorPicker = ({currentColor, setColor, index}: ColorPickerProps) => {
+export const ColorPicker = ({currentColor, setColor, index, label}: ColorPickerProps) => {
 	const {open, toggleOpen, handleClose} = useModal();
 
 	const {refs, strategy, x, y} = useFloating({
@@ -29,7 +30,9 @@ export const ColorPicker = ({currentColor, setColor, index}: ColorPickerProps) =
 
 	return (
 		<>
-			<div
+			<button
+				type="button"
+				aria-label={label ?? 'Изменить цвет'}
 				className={styles.colorPicker}
 				style={{backgroundColor: currentColor || colorsList.gray}}
 				onClick={toggleOpen}
@@ -44,8 +47,10 @@ export const ColorPicker = ({currentColor, setColor, index}: ColorPickerProps) =
 						style={{position: strategy, top: y ?? 0, left: x ?? 0, zIndex: 9999}}
 					>
 						{Object.values(colorsList).map((color) => (
-							<div
+							<button
+								type="button"
 								key={color}
+								aria-label={`Цвет ${color}`}
 								className={styles.color}
 								style={{backgroundColor: color}}
 								data-selected={color === currentColor}
