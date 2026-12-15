@@ -2,7 +2,7 @@ import api from '@/src/api/axios';
 
 import {TBoard} from '../Board/api';
 
-export type BoardStructureSection = {id: string; title: string; color: string};
+export type BoardStructureSection = {id?: string; title: string; color: string};
 
 export type UpdateBoardStructureArgs = {
 	boardId: string;

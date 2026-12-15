@@ -41,7 +41,6 @@ export const EditBoard = ({board, handleClose}: EditBoardProps) => {
 		},
 	});
 
-	// keyName: 'key', иначе react-hook-form перезапишет id секции своими ключами
 	const {fields, append, remove} = useFieldArray({control, name: 'sections', keyName: 'key'});
 	const watchedSections = useWatch({control, name: 'sections'}) ?? [];
 
@@ -72,8 +71,6 @@ export const EditBoard = ({board, handleClose}: EditBoardProps) => {
 		mutate(normalized);
 	};
 
-	// «Отмена» отменяет только удаление: правки и новые строки остаются,
-	// удалённые возвращаются на исходные позиции, новые — в конец
 	const handleCancelPending = () => {
 		if (!pending) return;
 
@@ -89,7 +86,7 @@ export const EditBoard = ({board, handleClose}: EditBoardProps) => {
 	};
 
 	const onAdd = () => {
-		append({id: crypto.randomUUID(), title: '', color: colorsList.gray});
+		append({title: '', color: colorsList.gray});
 	};
 
 	const setColor = (index: number, color: string) => {
