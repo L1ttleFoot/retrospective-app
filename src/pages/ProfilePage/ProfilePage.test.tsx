@@ -162,6 +162,7 @@ describe('ProfilePage', () => {
 
 		expect(screen.getByRole('link', {name: 'К доскам'})).toBeInTheDocument();
 		expect(screen.getByRole('heading', {name: 'Профиль'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'settings'})).toBeInTheDocument();
 	});
 
 	it('клик по «К доскам» возвращает на главную', async () => {

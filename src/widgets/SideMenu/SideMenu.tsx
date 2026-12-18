@@ -1,22 +1,33 @@
 import {ChevronLeft, ChevronRight, Plus} from 'lucide-react';
 import {AnimatePresence, motion} from 'motion/react';
 import {useState} from 'react';
+import {useNavigate} from 'react-router-dom';
 
+import {ROUTES} from '@/consts/routes';
 import {useAuth} from '@/store/useAuth';
 import {useSideMenu} from '@/store/useSideMenu';
 import {IconButton} from '@/ui/IconButton';
 
+import {AccountMenu} from './AccountMenu';
 import {BoardsList} from './BoardsList';
 import {CreateBoard} from './CreateBoard';
 import * as style from './SideMenu.css';
 
 export const SideMenu = () => {
-	const {isAuth} = useAuth();
+	const {isAuth, userData, logout} = useAuth();
+	const navigate = useNavigate();
 
 	const collapsed = useSideMenu((state) => state.collapsed);
 	const setCollapsed = useSideMenu((state) => state.setCollapsed);
 
 	const [focusCreate, setFocusCreate] = useState(false);
+
+	const visibleName = userData?.displayName?.trim() || userData?.username;
+
+	const handleLogout = async () => {
+		await logout();
+		navigate(ROUTES.HOME);
+	};
 
 	const handleToggle = () => {
 		setFocusCreate(false);
@@ -28,7 +39,7 @@ export const SideMenu = () => {
 		setCollapsed(false);
 	};
 
-	if (!isAuth) return null;
+	if (!isAuth || userData?.isGuest) return null;
 
 	return (
 		<motion.div
@@ -62,6 +73,19 @@ export const SideMenu = () => {
 				<BoardsList collapsed={collapsed} />
 			</div>
 			<div className={style.footer({collapsed})}>
+				{visibleName && (
+					<div className={style.account({collapsed})}>
+						<AccountMenu
+							name={visibleName}
+							isAdmin={!!userData?.roles.includes('ADMIN')}
+							isGuest={userData?.isGuest}
+							compact={collapsed}
+							onProfile={() => navigate(ROUTES.PROFILE)}
+							onAdmin={() => navigate(ROUTES.ADMIN)}
+							onLogout={handleLogout}
+						/>
+					</div>
+				)}
 				<IconButton
 					size="big"
 					withTheme

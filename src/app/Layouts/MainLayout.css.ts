@@ -9,7 +9,6 @@ export const wrapper = style({
 	justifyContent: 'flex-start',
 	height: '100%',
 	padding: '20px',
-	gap: '10px',
 	background: themeVars.backgroundPrimary,
 	color: themeVars.color,
 });
