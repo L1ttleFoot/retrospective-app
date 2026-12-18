@@ -277,6 +277,24 @@ describe('LoginPage', () => {
 			expect(screen.getByText('home page')).toBeInTheDocument();
 			expect(window.location.pathname).toBe('/');
 		});
+
+		it('авторизованный гость остаётся на форме и после обычного входа уходит на returnUrl', async () => {
+			useAuth.setState({userData: {...USER, isGuest: true}, isAuth: true});
+			sessionStorage.setItem('returnUrl', '/?id=abc');
+			server.use(http.post('*/api/auth/login', () => HttpResponse.json(USER)));
+			const user = userEvent.setup();
+			renderLogin();
+
+			expect(screen.getByRole('heading', {name: 'Вход'})).toBeInTheDocument();
+			expect(window.location.pathname).toBe('/login');
+
+			await submitForm(user);
+
+			await waitFor(() => expect(useAuth.getState().userData?.isGuest).toBe(false));
+			await waitFor(() =>
+				expect(`${window.location.pathname}${window.location.search}`).toBe('/?id=abc'),
+			);
+		});
 	});
 
 	describe('ошибки сервера', () => {

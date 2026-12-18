@@ -1,6 +1,8 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {EditIcon, FileText, LockKeyholeIcon, LockKeyholeOpenIcon} from 'lucide-react';
+import {useNavigate} from 'react-router-dom';
 
+import {ROUTES} from '@/consts/routes';
 import {useModal} from '@/hooks/useModal';
 import {useAuth} from '@/store/useAuth';
 import {toasts} from '@/store/useToasts';
@@ -8,13 +10,15 @@ import {AnimatedIcon} from '@/ui/AnimatedIcon';
 import {IconButton} from '@/ui/IconButton';
 
 import {EditBoard} from '../../EditBoard';
+import {AccountMenu} from '../../SideMenu/AccountMenu';
 import {TBoard, lockBoard, unlockBoard} from '../api';
 import * as style from './BoardBar.css';
 
 type BoardBarProps = {board: TBoard};
 
 export const BoardBar = ({board}: BoardBarProps) => {
-	const {isAuth, userData} = useAuth();
+	const {isAuth, userData, logout} = useAuth();
+	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const {open, handleOpen, handleClose} = useModal();
 	const queryKey = ['board', board.id];
@@ -38,6 +42,13 @@ export const BoardBar = ({board}: BoardBarProps) => {
 		},
 		onSuccess: () => queryClient.invalidateQueries({queryKey}),
 	});
+
+	const handleLogout = async () => {
+		await logout();
+		navigate(ROUTES.HOME);
+	};
+
+	const visibleName = userData?.displayName?.trim() || userData?.username || '';
 
 	return (
 		<>
@@ -65,6 +76,16 @@ export const BoardBar = ({board}: BoardBarProps) => {
 						<IconButton size="small" aria-label="Документ">
 							<FileText />
 						</IconButton>
+						{userData?.isGuest && (
+							<AccountMenu
+								name={visibleName}
+								isAdmin={false}
+								isGuest
+								onProfile={() => {}}
+								onAdmin={() => {}}
+								onLogout={handleLogout}
+							/>
+						)}
 					</div>
 				)}
 			</div>

@@ -9,4 +9,4 @@ export const boardTitle = style({
 	alignSelf: 'start',
 });
 
-export const boardControls = style({display: 'flex', gap: '10px'});
+export const boardControls = style({display: 'flex', alignItems: 'center', gap: '10px'});

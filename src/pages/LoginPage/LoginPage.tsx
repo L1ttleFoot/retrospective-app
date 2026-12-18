@@ -23,7 +23,7 @@ export const LoginPage = () => {
 		formState: {errors},
 	} = useForm<Inputs>({mode: 'onChange', defaultValues: {username: '', password: ''}});
 
-	const {isAuth, setUserData} = useAuth();
+	const {isAuth, userData, setUserData} = useAuth();
 
 	const [error, setError] = useState(false);
 	const [isPending, setPending] = useState(false);
@@ -69,7 +69,7 @@ export const LoginPage = () => {
 
 	return (
 		<AuthLayout>
-			{isAuth && <Navigate to={returnUrl} replace />}
+			{isAuth && !userData?.isGuest && <Navigate to={returnUrl} replace />}
 
 			<h1 className={style.title}>Вход</h1>
 

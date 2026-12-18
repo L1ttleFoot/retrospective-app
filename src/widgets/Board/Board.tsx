@@ -2,6 +2,7 @@ import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {useLocation} from 'react-router-dom';
 
 import {ROUTES} from '@/consts/routes';
+import {Settings} from '@/src/widgets/Settings';
 import {useAuth} from '@/store/useAuth';
 import {DropContext} from '@/ui/DND/DropContext';
 import {ErrorState} from '@/ui/ErrorState';
@@ -10,6 +11,7 @@ import {TextLink} from '@/ui/TextLink/TextLink';
 import {saveReturnUrl} from '@/utils/returnUrl';
 
 import {AddSectionsModal} from '../AddSections';
+import {GuestAuth} from '../GuestAuth';
 import * as style from './Board.css';
 import {BoardBar} from './BoardBar';
 import {BoardSection} from './BoardSection';
@@ -28,7 +30,7 @@ import {useBoardId} from './hooks/useBoardId';
 export const Board = () => {
 	const {boardData, isPending, error, refetch} = useBoardData();
 
-	const {isAuth} = useAuth();
+	const {isAuth, userData} = useAuth();
 
 	const location = useLocation();
 
@@ -92,26 +94,38 @@ export const Board = () => {
 			<div className={style.board}>
 				<div className={style.emptyState}>
 					<p className={style.emptyText}>
-						{isAuth
+						{isAuth && !userData?.isGuest
 							? 'Выберите доску из списка слева или создайте новую.'
 							: 'Чтобы создавать доски, войдите в аккаунт.'}
 					</p>
-					{!isAuth && (
-						<TextLink to={ROUTES.LOGIN} onClick={handleLogin}>
-							Войти
-						</TextLink>
+					{(!isAuth || userData?.isGuest) && (
+						<>
+							<TextLink to={ROUTES.LOGIN} onClick={handleLogin}>
+								Войти
+							</TextLink>
+							<Settings />
+						</>
 					)}
 				</div>
 			</div>
 		);
 	}
 
-	if (error)
+	if (!isAuth) {
+		return (
+			<div className={style.board}>
+				<GuestAuth />
+			</div>
+		);
+	}
+
+	if (error) {
 		return (
 			<div className={style.board}>
 				<ErrorState error={error} onRetry={refetch} />
 			</div>
 		);
+	}
 
 	if (isPending) {
 		return (
@@ -129,7 +143,9 @@ export const Board = () => {
 		return (
 			<div className={style.board}>
 				<BoardBar board={boardData} />
-				<div className={style.emptyState}>{isAuth && <AddSectionsModal />}</div>
+				<div className={style.emptyState}>
+					{isAuth && !userData?.isGuest && <AddSectionsModal />}
+				</div>
 			</div>
 		);
 	}
