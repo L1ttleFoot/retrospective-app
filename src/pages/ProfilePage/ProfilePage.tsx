@@ -5,6 +5,7 @@ import {Link, useNavigate} from 'react-router-dom';
 
 import {ROUTES} from '@/consts/routes';
 import api from '@/src/api/axios';
+import {Settings} from '@/src/widgets/Settings';
 import {useAuth} from '@/store/useAuth';
 import {toasts} from '@/store/useToasts';
 import {Button} from '@/ui/Button';
@@ -71,6 +72,9 @@ export const ProfilePage = () => {
 					<ChevronLeft size={15} aria-hidden="true" />К доскам
 				</Link>
 				<h1 className={style.pageTitle}>Профиль</h1>
+				<div className={style.settings}>
+					<Settings />
+				</div>
 			</header>
 
 			<section className={style.card}>

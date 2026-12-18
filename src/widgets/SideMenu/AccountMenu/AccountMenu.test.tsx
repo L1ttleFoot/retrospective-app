@@ -10,6 +10,8 @@ import {AccountMenu} from './AccountMenu';
 type AccountMenuProps = {
 	name: string;
 	isAdmin: boolean;
+	isGuest?: boolean;
+	compact?: boolean;
 	onProfile: () => void;
 	onAdmin: () => void;
 	onLogout: () => void;
@@ -117,5 +119,32 @@ describe('AccountMenu', () => {
 
 		expect(screen.queryByLabelText('Меню пользователя')).not.toBeInTheDocument();
 		expect(chip).toHaveFocus();
+	});
+
+	it('гостю не показывает «Профиль», фокус на переключателе темы, Escape закрывает', async () => {
+		const user = userEvent.setup();
+		renderMenu({isGuest: true});
+
+		await user.click(screen.getByRole('button', {name: 'Меню пользователя: Иван'}));
+
+		expect(screen.queryByRole('button', {name: 'Профиль'})).not.toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Тёмная тема'})).toHaveFocus();
+
+		await user.keyboard('{Escape}');
+		expect(screen.queryByLabelText('Меню пользователя')).not.toBeInTheDocument();
+	});
+
+	it('в compact-режиме показывает только аватар-кнопку и открывает меню', async () => {
+		const user = userEvent.setup();
+		renderMenu({compact: true});
+
+		const trigger = screen.getByRole('button', {name: 'Меню пользователя: Иван'});
+		expect(trigger).not.toHaveTextContent('Иван');
+		expect(trigger.querySelector('svg')).toBeNull();
+
+		await user.click(trigger);
+
+		expect(screen.getByLabelText('Меню пользователя')).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Профиль'})).toBeInTheDocument();
 	});
 });

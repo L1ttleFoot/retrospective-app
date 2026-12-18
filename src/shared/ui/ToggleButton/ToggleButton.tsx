@@ -1,9 +1,9 @@
-import {ComponentPropsWithoutRef} from 'react';
+import {ComponentProps} from 'react';
 
 import * as style from './ToggleButton.css';
 
 type ToggleButtonProps = {value: boolean; onToggle: () => void} & Omit<
-	ComponentPropsWithoutRef<'button'>,
+	ComponentProps<'button'>,
 	'value' | 'onClick'
 >;
 

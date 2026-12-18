@@ -6,6 +6,8 @@ export const chip = style({
 	display: 'flex',
 	alignItems: 'center',
 	gap: 8,
+	minWidth: 0,
+	maxWidth: '100%',
 	height: 34,
 	padding: '0 10px 0 4px',
 	border: 'none',
@@ -22,6 +24,8 @@ export const chip = style({
 	},
 });
 
+export const chipCompact = style({justifyContent: 'center', width: 34, padding: 0});
+
 export const avatar = style({
 	display: 'flex',
 	alignItems: 'center',
@@ -36,6 +40,8 @@ export const avatar = style({
 });
 
 export const userName = style({
+	flex: 1,
+	minWidth: 0,
 	maxWidth: 180,
 	overflow: 'hidden',
 	textOverflow: 'ellipsis',

@@ -1,6 +1,6 @@
 import {ReactNode} from 'react';
 
-import {Settings} from '@/src/widgets/AppBar/components/Settings';
+import {Settings} from '@/src/widgets/Settings';
 
 import * as style from './AuthLayout.css';
 

@@ -13,12 +13,22 @@ import * as style from './AccountMenu.css';
 type AccountMenuProps = {
 	name: string;
 	isAdmin: boolean;
+	isGuest?: boolean;
+	compact?: boolean;
 	onProfile: () => void;
 	onAdmin: () => void;
 	onLogout: () => void;
 };
 
-export const AccountMenu = ({name, isAdmin, onProfile, onAdmin, onLogout}: AccountMenuProps) => {
+export const AccountMenu = ({
+	name,
+	isAdmin,
+	isGuest = false,
+	compact = false,
+	onProfile,
+	onAdmin,
+	onLogout,
+}: AccountMenuProps) => {
 	const {open, toggleOpen, handleClose} = useModal();
 	const firstItemRef = useRef<HTMLButtonElement>(null);
 	const chipRef = useRef<HTMLButtonElement>(null);
@@ -51,7 +61,7 @@ export const AccountMenu = ({name, isAdmin, onProfile, onAdmin, onLogout}: Accou
 		<>
 			<button
 				type="button"
-				className={style.chip}
+				className={compact ? `${style.chip} ${style.chipCompact}` : style.chip}
 				ref={(node) => {
 					chipRef.current = node;
 					refs.setReference(node);
@@ -62,8 +72,12 @@ export const AccountMenu = ({name, isAdmin, onProfile, onAdmin, onLogout}: Accou
 				onClick={toggleOpen}
 			>
 				<span className={style.avatar}>{name.charAt(0).toUpperCase()}</span>
-				<span className={style.userName}>{name}</span>
-				<ChevronDown size={16} />
+				{!compact && (
+					<>
+						<span className={style.userName}>{name}</span>
+						<ChevronDown size={16} />
+					</>
+				)}
 			</button>
 
 			{open && (
@@ -80,15 +94,17 @@ export const AccountMenu = ({name, isAdmin, onProfile, onAdmin, onLogout}: Accou
 								if (e.key === 'Escape') closeMenu();
 							}}
 						>
-							<button
-								type="button"
-								ref={firstItemRef}
-								className={style.item}
-								onClick={run(onProfile)}
-							>
-								<CircleUserRound size={16} />
-								Профиль
-							</button>
+							{!isGuest && (
+								<button
+									type="button"
+									ref={firstItemRef}
+									className={style.item}
+									onClick={run(onProfile)}
+								>
+									<CircleUserRound size={16} />
+									Профиль
+								</button>
+							)}
 
 							{isAdmin && (
 								<button type="button" className={style.item} onClick={run(onAdmin)}>
@@ -105,6 +121,7 @@ export const AccountMenu = ({name, isAdmin, onProfile, onAdmin, onLogout}: Accou
 									Тёмная тема
 								</span>
 								<ToggleButton
+									ref={isGuest ? firstItemRef : undefined}
 									value={currentTheme === 'dark'}
 									onToggle={toggleTheme}
 									aria-label="Тёмная тема"

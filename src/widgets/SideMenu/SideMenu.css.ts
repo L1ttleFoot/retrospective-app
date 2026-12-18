@@ -60,9 +60,24 @@ export const header = recipe({
 });
 
 export const footer = recipe({
-	base: {display: 'flex', justifyContent: 'flex-end', marginTop: 8},
+	base: {
+		display: 'flex',
+		alignItems: 'center',
+		justifyContent: 'space-between',
+		gap: 8,
+		minWidth: 0,
+		marginTop: 8,
+	},
 
-	variants: {collapsed: {true: {justifyContent: 'center'}, false: {}}},
+	variants: {collapsed: {true: {flexDirection: 'column', justifyContent: 'center'}, false: {}}},
+
+	defaultVariants: {collapsed: false},
+});
+
+export const account = recipe({
+	base: {display: 'flex', flex: 1, minWidth: 0},
+
+	variants: {collapsed: {true: {flex: 'none', justifyContent: 'center'}, false: {}}},
 
 	defaultVariants: {collapsed: false},
 });
