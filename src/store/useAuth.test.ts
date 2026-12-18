@@ -26,4 +26,24 @@ describe('useAuth', () => {
 		expect(useAuth.getState().isAuth).toBe(false);
 		expect(useAuth.getState().userData).toBeUndefined();
 	});
+
+	it('checkAuth восстанавливает гостя с isGuest=true', async () => {
+		server.use(
+			http.get('*/api/auth/refresh', () =>
+				HttpResponse.json({
+					id: 'g1',
+					username: '',
+					displayName: 'Аня',
+					token: 'guest-token',
+					roles: [],
+					isGuest: true,
+				}),
+			),
+		);
+
+		await useAuth.getState().checkAuth();
+
+		expect(useAuth.getState().isAuth).toBe(true);
+		expect(useAuth.getState().userData?.isGuest).toBe(true);
+	});
 });

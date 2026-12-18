@@ -7,6 +7,7 @@ import {BrowserRouter} from 'react-router-dom';
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 
 import {server} from '@/src/mocks/node';
+import {useAuth} from '@/store/useAuth';
 
 import {useBoardData} from './useBoardData';
 
@@ -23,9 +24,15 @@ const createWrapper = () => {
 	return {queryClient, wrapper};
 };
 
-beforeEach(() => setBoardId());
+beforeEach(() => {
+	setBoardId();
+	useAuth.setState({isAuth: true, userData: undefined});
+});
 
-afterEach(() => setBoardId());
+afterEach(() => {
+	setBoardId();
+	useAuth.setState({isAuth: false, userData: undefined});
+});
 
 describe('useBoardData', () => {
 	it('запрашивает секции текущей доски и возвращает их', async () => {
@@ -77,6 +84,34 @@ describe('useBoardData', () => {
 		expect(result.current.boardData).toBeUndefined();
 	});
 
+	it('не отправляет запрос до входа и запрашивает доску после isAuth=true', async () => {
+		let calls = 0;
+		server.use(
+			http.get('*/api/boards/:boardId', () => {
+				calls++;
+				return HttpResponse.json({title: 'Board b1', sections: []});
+			}),
+		);
+		setBoardId('b1');
+		useAuth.setState({isAuth: false, userData: undefined});
+		const {wrapper} = createWrapper();
+
+		const {result} = renderHook(() => useBoardData(), {wrapper});
+
+		await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+		expect(calls).toBe(0);
+		expect(result.current.boardData).toBeUndefined();
+
+		act(() => {
+			useAuth.setState({isAuth: true});
+		});
+
+		await waitFor(() =>
+			expect(result.current.boardData).toEqual({title: 'Board b1', sections: []}),
+		);
+		expect(calls).toBe(1);
+	});
+
 	it('при смене boardId в URL запрашивает секции новой доски', async () => {
 		const requested: string[] = [];
 		server.use(
@@ -123,25 +158,37 @@ describe('useBoardData', () => {
 		expect(result.current.boardData).toBeUndefined();
 	});
 
-	it('не переводит закешированную пустую доску в pending при повторном входе', async () => {
+	it('после входа с закешированной пустой доской не уходит в pending и обновляет данные', async () => {
+		let calls = 0;
 		server.use(
-			http.get('*/api/boards/:boardId', () => HttpResponse.json({title: 'Empty', sections: []})),
+			http.get('*/api/boards/:boardId', () => {
+				calls++;
+				return HttpResponse.json({title: 'Empty', sections: []});
+			}),
 		);
 		setBoardId('b1');
+		useAuth.setState({isAuth: false, userData: undefined});
 		const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
 		const wrapper = ({children}: {children: ReactNode}) => (
 			<QueryClientProvider client={queryClient}>
 				<BrowserRouter>{children}</BrowserRouter>
 			</QueryClientProvider>
 		);
+		queryClient.setQueryData(['board', 'b1'], {title: 'Empty', sections: []});
 
-		const first = renderHook(() => useBoardData(), {wrapper});
-		await waitFor(() => expect(first.result.current.isPending).toBe(false));
-		expect(first.result.current.boardData).toEqual({title: 'Empty', sections: []});
-		first.unmount();
+		const {result} = renderHook(() => useBoardData(), {wrapper});
 
-		const second = renderHook(() => useBoardData(), {wrapper});
-		expect(second.result.current.isPending).toBe(false);
-		expect(second.result.current.boardData).toEqual({title: 'Empty', sections: []});
+		expect(result.current.isPending).toBe(false);
+		expect(result.current.boardData).toEqual({title: 'Empty', sections: []});
+		await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+		expect(calls).toBe(0);
+
+		act(() => {
+			useAuth.setState({isAuth: true});
+		});
+
+		await waitFor(() => expect(calls).toBe(1));
+		expect(result.current.isPending).toBe(false);
+		expect(result.current.boardData).toEqual({title: 'Empty', sections: []});
 	});
 });

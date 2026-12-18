@@ -5,7 +5,7 @@ import {queryClient} from '@/src/app/queryClient';
 
 import {User} from '../shared/types/models';
 
-type UserDataType = User & {token: string; isGuest: boolean};
+export type UserDataType = User & {token: string; isGuest: boolean};
 
 type AuthStore = {
 	userData?: UserDataType;

@@ -1,9 +1,10 @@
+import userEvent from '@testing-library/user-event';
 import {HttpResponse, delay, http} from 'msw';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {server} from '@/src/mocks/node';
 import {useAuth} from '@/store/useAuth';
-import {fireEvent, render, screen} from '@/utils/testUtils';
+import {act, fireEvent, render, screen, waitFor} from '@/utils/testUtils';
 
 import {Board} from './Board';
 
@@ -54,6 +55,17 @@ describe('Board', () => {
 
 		expect(sessionStorage.getItem('returnUrl')).toBe('/');
 		expect(window.location.pathname).toBe('/login');
+		expect(screen.getByRole('button', {name: 'settings'})).toBeInTheDocument();
+	});
+
+	it('обычному авторизованному на / без id не показывает настройки', () => {
+		window.history.replaceState(null, '', '/');
+		render(<Board />);
+
+		expect(
+			screen.getByText('Выберите доску из списка слева или создайте новую.'),
+		).toBeInTheDocument();
+		expect(screen.queryByRole('button', {name: 'settings'})).toBeNull();
 	});
 
 	it('показывает индикатор загрузки, пока секции не загрузились', () => {
@@ -183,5 +195,204 @@ describe('Board', () => {
 
 		expect(await screen.findByText('Плюсы')).toBeInTheDocument();
 		expect(screen.queryByRole('button', {name: 'Редактировать'})).toBeNull();
+	});
+
+	it('гость по ссылке на доску видит форму входа вместо доски', async () => {
+		useAuth.setState({userData: undefined, isAuth: false});
+		let boardRequests = 0;
+		server.use(
+			http.get('*/api/boards/:boardId', () => {
+				boardRequests++;
+				return HttpResponse.json(boardResponse({title: 'Секретная доска'}));
+			}),
+		);
+
+		renderBoard();
+
+		expect(screen.getByLabelText('Ваше имя')).toBeInTheDocument();
+		await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+		expect(boardRequests).toBe(0);
+		expect(screen.queryByText('Секретная доска')).toBeNull();
+	});
+
+	it('после входа гостем открывается доска, сообщение уходит с токеном гостя', async () => {
+		useAuth.setState({userData: undefined, isAuth: false});
+		let boardRequests = 0;
+		let authorization = '';
+		server.use(
+			http.post('*/api/auth/guest', () =>
+				HttpResponse.json({
+					id: 'g1',
+					username: '',
+					displayName: 'Аня',
+					token: 'guest-token',
+					roles: [],
+					isGuest: true,
+				}),
+			),
+			http.get('*/api/auth/refresh', () => HttpResponse.json({message: 'no'}, {status: 401})),
+			http.get('*/api/auth/logout', () => new HttpResponse(null, {status: 204})),
+			http.get('*/api/boards/:boardId', ({request}) => {
+				boardRequests++;
+				if (request.headers.get('Authorization') !== 'Bearer guest-token') {
+					return HttpResponse.json({message: 'no auth'}, {status: 401});
+				}
+				return HttpResponse.json(
+					boardResponse({
+						title: 'Живая доска',
+						sections: [{id: 's1', title: 'Плюсы', color: '#ffd700', boardId: 'b1'}],
+					}),
+				);
+			}),
+			http.get('*/api/sections/:sectionId/messages', () => HttpResponse.json({messages: []})),
+			http.post('*/api/messages', ({request}) => {
+				authorization = request.headers.get('Authorization') ?? '';
+				return HttpResponse.json({id: 'm1'});
+			}),
+		);
+		const user = userEvent.setup();
+		renderBoard();
+
+		expect(screen.getByLabelText('Ваше имя')).toBeInTheDocument();
+		await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+		expect(boardRequests).toBe(0);
+
+		await user.type(screen.getByLabelText('Ваше имя'), 'Аня');
+		await user.click(screen.getByRole('button', {name: 'Войти как гость'}));
+
+		expect(await screen.findByText('Живая доска')).toBeInTheDocument();
+		expect(boardRequests).toBe(1);
+		await user.click(screen.getByRole('button', {name: 'add-message'}));
+		await user.type(screen.getByLabelText('add message text-area'), 'Привет');
+		await user.keyboard('{Enter}');
+
+		await waitFor(() => expect(authorization).toBe('Bearer guest-token'));
+	});
+
+	it('гость не видит кнопку «Создать поля» на пустой доске', async () => {
+		useAuth.setState({
+			userData: {
+				id: 'g1',
+				username: '',
+				displayName: 'Аня',
+				token: 'guest-token',
+				roles: [],
+				isGuest: true,
+			},
+			isAuth: true,
+		});
+		server.use(
+			http.get('*/api/boards/:boardId', () =>
+				HttpResponse.json(boardResponse({title: 'Пустая доска'})),
+			),
+		);
+
+		renderBoard();
+
+		expect(await screen.findByText('Пустая доска')).toBeInTheDocument();
+		expect(screen.queryByText('Создать поля')).toBeNull();
+	});
+
+	it('после входа гостя на битую доску показывается ошибка с повтором', async () => {
+		useAuth.setState({userData: undefined, isAuth: false});
+		let boardRequests = 0;
+		server.use(
+			http.post('*/api/auth/guest', () =>
+				HttpResponse.json({
+					id: 'g1',
+					username: '',
+					displayName: 'Аня',
+					token: 'guest-token',
+					roles: [],
+					isGuest: true,
+				}),
+			),
+			http.get('*/api/boards/:boardId', () => {
+				boardRequests++;
+				return HttpResponse.json({message: 'boom'}, {status: 500});
+			}),
+		);
+		const user = userEvent.setup();
+		renderBoard();
+
+		expect(screen.getByLabelText('Ваше имя')).toBeInTheDocument();
+		await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+		expect(boardRequests).toBe(0);
+
+		await user.type(screen.getByLabelText('Ваше имя'), 'Аня');
+		await user.click(screen.getByRole('button', {name: 'Войти как гость'}));
+
+		expect(await screen.findByRole('button', {name: 'Повторить'})).toBeInTheDocument();
+		expect(boardRequests).toBe(1);
+	});
+
+	it('авторизованному гостю на / без id показывает приглашение войти', async () => {
+		useAuth.setState({
+			userData: {
+				id: 'g1',
+				username: '',
+				displayName: 'Аня',
+				token: 'guest-token',
+				roles: [],
+				isGuest: true,
+			},
+			isAuth: true,
+		});
+		window.history.replaceState(null, '', '/');
+		const user = userEvent.setup();
+
+		render(<Board />);
+
+		expect(screen.getByText('Чтобы создавать доски, войдите в аккаунт.')).toBeInTheDocument();
+		expect(screen.getByRole('link', {name: 'Войти'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'settings'})).toBeInTheDocument();
+		expect(screen.queryByText('Выберите доску из списка слева или создайте новую.')).toBeNull();
+
+		await user.click(screen.getByRole('link', {name: 'Войти'}));
+
+		expect(sessionStorage.getItem('returnUrl')).toBe('/');
+		expect(window.location.pathname).toBe('/login');
+	});
+
+	it('гость на доске открывает меню аккаунта и выходит через него', async () => {
+		const modalRoot = document.createElement('div');
+		modalRoot.id = 'modal-root';
+		document.body.append(modalRoot);
+		useAuth.setState({
+			userData: {
+				id: 'g1',
+				username: '',
+				displayName: 'Аня',
+				token: 'guest-token',
+				roles: [],
+				isGuest: true,
+			},
+			isAuth: true,
+		});
+		let logoutCalls = 0;
+		server.use(
+			http.get('*/api/boards/:boardId', () =>
+				HttpResponse.json(boardResponse({title: 'Гостевая доска'})),
+			),
+			http.get('*/api/auth/logout', () => {
+				logoutCalls++;
+				return new HttpResponse(null, {status: 204});
+			}),
+		);
+		const user = userEvent.setup();
+		renderBoard();
+
+		expect(await screen.findByText('Гостевая доска')).toBeInTheDocument();
+		await user.click(screen.getByRole('button', {name: 'Меню пользователя: Аня'}));
+
+		expect(screen.getByRole('button', {name: 'Тёмная тема'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Выйти'})).toBeInTheDocument();
+		expect(screen.queryByRole('button', {name: 'Профиль'})).not.toBeInTheDocument();
+
+		await user.click(screen.getByRole('button', {name: 'Выйти'}));
+
+		await waitFor(() => expect(useAuth.getState().isAuth).toBe(false));
+		expect(logoutCalls).toBe(1);
+		expect(window.location.pathname).toBe('/');
 	});
 });
