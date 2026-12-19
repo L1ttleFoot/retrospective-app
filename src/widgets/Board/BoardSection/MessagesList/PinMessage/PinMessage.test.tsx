@@ -31,7 +31,6 @@ const makeMessage = (id: string, overrides: Partial<Message> = {}): Message => (
 	color: '#ffffff',
 	reactions: [],
 	authorId: 'author',
-	ownerId: 'owner',
 	...overrides,
 });
 
@@ -76,7 +75,7 @@ describe('PinMessage', () => {
 		const user = userEvent.setup();
 		const {container} = renderPin([makeMessage('msg-1')], null);
 
-		expect(container.querySelector('.lucide-pin-off')).not.toBeInTheDocument();
+		expect(container.querySelector('.lucide-bookmark-off')).not.toBeInTheDocument();
 
 		await user.click(screen.getByRole('button'));
 
@@ -89,7 +88,7 @@ describe('PinMessage', () => {
 		const user = userEvent.setup();
 		const {container} = renderPin([makeMessage('msg-1', {pinnedAt: new Date()})], new Date());
 
-		expect(container.querySelector('.lucide-pin-off')).toBeInTheDocument();
+		expect(container.querySelector('.lucide-bookmark-off')).toBeInTheDocument();
 
 		await user.click(screen.getByRole('button'));
 

@@ -14,7 +14,7 @@ const rules: Record<Action, (ctx: PermissionContext) => boolean> = {
 	'message.move': (ctx) => isOwner(ctx) || isAuthor(ctx),
 	'message.edit': (ctx) => isOwner(ctx) || isAuthor(ctx),
 	'message.delete': (ctx) => isOwner(ctx) || isAuthor(ctx),
-	'message.pin': (ctx) => isOwner(ctx) || isAuthor(ctx),
+	'message.pin': (ctx) => isOwner(ctx),
 	'message.react': (ctx) => !!ctx.userId,
 };
 

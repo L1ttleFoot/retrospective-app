@@ -8,6 +8,16 @@ import {act, fireEvent, render, screen, waitFor} from '@/utils/testUtils';
 
 import {Board} from './Board';
 
+vi.mock('@floating-ui/react-dom', async (importOriginal) => ({
+	...(await importOriginal<typeof import('@floating-ui/react-dom')>()),
+	useFloating: () => ({
+		refs: {setReference: () => {}, setFloating: () => {}},
+		strategy: 'absolute',
+		x: 0,
+		y: 0,
+	}),
+}));
+
 const renderBoard = () => {
 	window.history.replaceState(null, '', '/?id=b1');
 	render(<Board />);
@@ -45,17 +55,15 @@ describe('Board', () => {
 		document.getElementById('modal-root')?.remove();
 	});
 
-	it('гость: ссылка «Войти» сохраняет текущий адрес и ведёт на логин', () => {
+	it('анонимный пользователь на / перенаправляется на логин', () => {
 		useAuth.setState({userData: undefined, isAuth: false});
 
 		window.history.replaceState(null, '', '/');
 		render(<Board />);
 
-		fireEvent.click(screen.getByRole('link', {name: 'Войти'}));
-
-		expect(sessionStorage.getItem('returnUrl')).toBe('/');
 		expect(window.location.pathname).toBe('/login');
-		expect(screen.getByRole('button', {name: 'settings'})).toBeInTheDocument();
+		expect(screen.queryByText('Чтобы создавать доски, войдите в аккаунт.')).toBeNull();
+		expect(screen.queryByRole('button', {name: 'settings'})).toBeNull();
 	});
 
 	it('обычному авторизованному на / без id не показывает настройки', () => {
@@ -112,6 +120,39 @@ describe('Board', () => {
 
 		expect(await screen.findByText('Плюсы')).toBeInTheDocument();
 		expect(screen.queryByRole('button', {name: 'add-message'})).toBeNull();
+	});
+
+	it('владелец может закреплять и редактировать чужое сообщение без ownerId в ответе API', async () => {
+		server.use(
+			http.get('*/api/boards/:boardId', () =>
+				HttpResponse.json(
+					boardResponse({sections: [{id: 's1', title: 'Плюсы', color: '#ffd700', boardId: 'b1'}]}),
+				),
+			),
+			http.get('*/api/sections/:sectionId/messages', () =>
+				HttpResponse.json({
+					messages: [
+						{
+							id: 'm1',
+							sectionId: 's1',
+							text: 'Чужое сообщение',
+							authorId: 'u2',
+							createdAt: '2026-12-10T12:00:00Z',
+							updatedAt: '2026-12-10T12:00:00Z',
+							pinnedAt: null,
+							reactions: [],
+						},
+					],
+				}),
+			),
+		);
+
+		renderBoard();
+
+		expect(await screen.findByText('Чужое сообщение')).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'pin message'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'edit message'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'delete message'})).toBeInTheDocument();
 	});
 
 	it('повторяет загрузку по кнопке после ошибки', async () => {
@@ -326,7 +367,7 @@ describe('Board', () => {
 		expect(boardRequests).toBe(1);
 	});
 
-	it('авторизованному гостю на / без id показывает приглашение войти', async () => {
+	it('авторизованный гость на / без id перенаправляется на логин', () => {
 		useAuth.setState({
 			userData: {
 				id: 'g1',
@@ -339,19 +380,14 @@ describe('Board', () => {
 			isAuth: true,
 		});
 		window.history.replaceState(null, '', '/');
-		const user = userEvent.setup();
 
 		render(<Board />);
 
-		expect(screen.getByText('Чтобы создавать доски, войдите в аккаунт.')).toBeInTheDocument();
-		expect(screen.getByRole('link', {name: 'Войти'})).toBeInTheDocument();
-		expect(screen.getByRole('button', {name: 'settings'})).toBeInTheDocument();
-		expect(screen.queryByText('Выберите доску из списка слева или создайте новую.')).toBeNull();
-
-		await user.click(screen.getByRole('link', {name: 'Войти'}));
-
-		expect(sessionStorage.getItem('returnUrl')).toBe('/');
 		expect(window.location.pathname).toBe('/login');
+		expect(screen.queryByText('Чтобы создавать доски, войдите в аккаунт.')).toBeNull();
+		expect(screen.queryByRole('link', {name: 'Войти'})).toBeNull();
+		expect(screen.queryByRole('button', {name: 'settings'})).toBeNull();
+		expect(screen.queryByText('Выберите доску из списка слева или создайте новую.')).toBeNull();
 	});
 
 	it('гость на доске открывает меню аккаунта и выходит через него', async () => {
@@ -393,6 +429,6 @@ describe('Board', () => {
 
 		await waitFor(() => expect(useAuth.getState().isAuth).toBe(false));
 		expect(logoutCalls).toBe(1);
-		expect(window.location.pathname).toBe('/');
+		await waitFor(() => expect(window.location.pathname).toBe('/login'));
 	});
 });

@@ -1,5 +1,5 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
-import {Pin, PinOff} from 'lucide-react';
+import {BookmarkIcon, BookmarkOffIcon} from 'lucide-react';
 
 import {IconButton} from '@/ui/IconButton';
 
@@ -40,8 +40,8 @@ export const PinMessage = ({pinnedAt, messageId, sectionId}: PinMessageProps) =>
 	};
 
 	return (
-		<IconButton onClick={handleClick} size="verySmall" color="white" aria-label="pin message">
-			{pinnedAt ? <PinOff /> : <Pin />}
+		<IconButton onClick={handleClick} size="small" color="white" aria-label="pin message">
+			{pinnedAt ? <BookmarkOffIcon /> : <BookmarkIcon />}
 		</IconButton>
 	);
 };

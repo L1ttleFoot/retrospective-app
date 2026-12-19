@@ -4,15 +4,16 @@ import {useState} from 'react';
 import {DroppableOnDrag} from '@/ui/DND/Droppable/DroppableOnDrag';
 import {IconButton} from '@/ui/IconButton';
 
+import {Board} from '../Board.types';
 import {AddMessage} from './AddMessage';
 import * as style from './BoardSection.css';
 import {Section} from './BoardSection.types';
 import {MessagesList} from './MessagesList';
 import {useMessagesData} from './useMessagesData';
 
-type BoardSectionProps = Section & {isLocked?: boolean};
+type BoardSectionProps = Section & {isLocked?: boolean; ownerId: Board['ownerId']};
 
-export const BoardSection = ({title, color, id, isLocked}: BoardSectionProps) => {
+export const BoardSection = ({title, color, id, isLocked, ownerId}: BoardSectionProps) => {
 	const [showInput, setShowInput] = useState(false);
 
 	const handleShowInput = (value: boolean) => {
@@ -39,7 +40,7 @@ export const BoardSection = ({title, color, id, isLocked}: BoardSectionProps) =>
 			<DroppableOnDrag dropId={id}>
 				{({isDraggingOver, ...props}) => (
 					<div className={style.boardSectionBody({draggingOver: isDraggingOver})} {...props}>
-						<MessagesList messages={messagesData.messages} color={color} />
+						<MessagesList messages={messagesData.messages} color={color} ownerId={ownerId} />
 
 						{!isLocked && showInput && (
 							<AddMessage sectionId={id} handleShowInput={handleShowInput} color={color} />

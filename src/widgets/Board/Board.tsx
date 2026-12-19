@@ -1,14 +1,11 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
-import {useLocation} from 'react-router-dom';
+import {Navigate} from 'react-router-dom';
 
 import {ROUTES} from '@/consts/routes';
-import {Settings} from '@/src/widgets/Settings';
 import {useAuth} from '@/store/useAuth';
 import {DropContext} from '@/ui/DND/DropContext';
 import {ErrorState} from '@/ui/ErrorState';
 import {LoadingSpiner} from '@/ui/LoadingSpiner';
-import {TextLink} from '@/ui/TextLink/TextLink';
-import {saveReturnUrl} from '@/utils/returnUrl';
 
 import {AddSectionsModal} from '../AddSections';
 import {GuestAuth} from '../GuestAuth';
@@ -31,10 +28,6 @@ export const Board = () => {
 	const {boardData, isPending, error, refetch} = useBoardData();
 
 	const {isAuth, userData} = useAuth();
-
-	const location = useLocation();
-
-	const handleLogin = () => saveReturnUrl(location.pathname, location.search);
 
 	const currentBoardId = useBoardId();
 
@@ -90,22 +83,14 @@ export const Board = () => {
 	};
 
 	if (!currentBoardId) {
+		if (!isAuth || userData?.isGuest) {
+			return <Navigate to={ROUTES.LOGIN} replace />;
+		}
+
 		return (
 			<div className={style.board}>
 				<div className={style.emptyState}>
-					<p className={style.emptyText}>
-						{isAuth && !userData?.isGuest
-							? 'Выберите доску из списка слева или создайте новую.'
-							: 'Чтобы создавать доски, войдите в аккаунт.'}
-					</p>
-					{(!isAuth || userData?.isGuest) && (
-						<>
-							<TextLink to={ROUTES.LOGIN} onClick={handleLogin}>
-								Войти
-							</TextLink>
-							<Settings />
-						</>
-					)}
+					<p className={style.emptyText}>Выберите доску из списка слева или создайте новую.</p>
 				</div>
 			</div>
 		);
@@ -156,7 +141,12 @@ export const Board = () => {
 				<BoardBar board={boardData} />
 				<div className={style.sections}>
 					{sections.map((section) => (
-						<BoardSection key={section.id} {...section} isLocked={boardData.isLocked} />
+						<BoardSection
+							key={section.id}
+							{...section}
+							ownerId={boardData.ownerId}
+							isLocked={boardData.isLocked}
+						/>
 					))}
 				</div>
 			</div>

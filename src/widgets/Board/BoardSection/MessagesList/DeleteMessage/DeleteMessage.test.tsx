@@ -33,7 +33,6 @@ const makeMessage = (id: string): Message => ({
 	color: '#ffffff',
 	reactions: [],
 	authorId: 'author',
-	ownerId: 'owner',
 });
 
 const messages = [makeMessage(MESSAGE_ID), makeMessage('msg-2')];
