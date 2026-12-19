@@ -1,4 +1,4 @@
-import {GripVertical} from 'lucide-react';
+import {GripIcon} from 'lucide-react';
 import {CSSProperties, useState} from 'react';
 
 import {Board} from '@/src/widgets/Board/Board.types';
@@ -93,28 +93,33 @@ export const MessageItem = (props: BoardSection) => {
 
 			{hasActions && (
 				<div className={styles.actionsArea} aria-label="actions area">
-					{canMove && (
-						<IconButton
-							onPointerDown={onPointerDown}
-							onMouseEnter={() => setIsDraggable(true)}
-							onMouseLeave={() => setIsDraggable(false)}
-							size="medium"
-							color="white"
-						>
-							<GripVertical />
-						</IconButton>
-					)}
+					<div className={styles.actionsTop}>
+						{canMove && (
+							<IconButton
+								onPointerDown={onPointerDown}
+								onMouseEnter={() => setIsDraggable(true)}
+								onMouseLeave={() => setIsDraggable(false)}
+								size="small"
+								color="white"
+							>
+								<GripIcon />
+							</IconButton>
+						)}
 
-					{canPin && <PinMessage pinnedAt={pinnedAt} messageId={id} sectionId={sectionId} />}
-					{canEdit && <EditMessage handleClick={handleEditField} />}
-					{canEdit && canDelete && (
-						<div
-							className={styles.actionsDivider}
-							aria-hidden="true"
-							data-testid="actions-separator"
-						/>
-					)}
-					{canDelete && <DeleteMessage messageId={id} sectionId={sectionId} />}
+						{canEdit && <EditMessage handleClick={handleEditField} />}
+						{canPin && <PinMessage pinnedAt={pinnedAt} messageId={id} sectionId={sectionId} />}
+					</div>
+
+					<div className={styles.actionsBottom}>
+						{canEdit && canDelete && (
+							<div
+								className={styles.actionsDivider}
+								aria-hidden="true"
+								data-testid="actions-separator"
+							/>
+						)}
+						{canDelete && <DeleteMessage messageId={id} sectionId={sectionId} />}
+					</div>
 				</div>
 			)}
 

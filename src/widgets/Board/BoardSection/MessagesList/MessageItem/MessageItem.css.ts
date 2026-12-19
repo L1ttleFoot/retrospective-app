@@ -48,29 +48,39 @@ export const actionsArea = style({
 	display: 'flex',
 	flexDirection: 'column',
 	alignItems: 'center',
-	justifyContent: 'center',
-	gap: 2,
-	padding: '2px 0',
+	justifyContent: 'flex-start',
+	gap: 0,
+	padding: '4px 0',
 	backgroundColor: 'var(--accent)',
 	borderRadius: 8,
 });
 
-globalStyle(`${actionsArea} button`, {
-	flexShrink: 0,
-	minWidth: 24,
-	minHeight: 24,
-	width: 24,
-	height: 24,
-	color: 'white',
-	touchAction: 'none',
+export const actionsTop = style({
+	display: 'flex',
+	flexDirection: 'column',
+	alignItems: 'center',
+	justifyContent: 'flex-start',
+	flex: 1,
+	width: '100%',
+	gap: 2,
+	minHeight: 0,
 });
 
-globalStyle(`${actionsArea} button svg`, {width: 20, height: 20});
+export const actionsBottom = style({
+	display: 'flex',
+	flexDirection: 'column',
+	alignItems: 'center',
+	width: '100%',
+	gap: 2,
+	flexShrink: 0,
+});
+
+globalStyle(`${actionsArea} button`, {padding: 2, flexShrink: 0, touchAction: 'none'});
 
 export const actionsDivider = style({
 	width: 16,
 	height: 1,
-	margin: '1px 0',
+	margin: 0,
 	background: '#ffffff66',
 	flexShrink: 0,
 });

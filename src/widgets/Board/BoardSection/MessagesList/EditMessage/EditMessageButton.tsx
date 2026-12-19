@@ -1,4 +1,4 @@
-import {Pencil} from 'lucide-react';
+import {SquarePenIcon} from 'lucide-react';
 
 import {IconButton} from '@/ui/IconButton';
 
@@ -8,11 +8,11 @@ export const EditMessage = ({handleClick}: EditMessageProps) => {
 	return (
 		<IconButton
 			onClick={() => handleClick(true)}
-			size="verySmall"
+			size="small"
 			color="white"
 			aria-label="edit message"
 		>
-			<Pencil />
+			<SquarePenIcon />
 		</IconButton>
 	);
 };

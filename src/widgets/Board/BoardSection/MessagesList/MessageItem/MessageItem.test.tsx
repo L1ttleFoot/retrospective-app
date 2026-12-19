@@ -79,11 +79,14 @@ describe('MessageItem', () => {
 		).toBeInTheDocument();
 	});
 
-	it('автор сообщения видит те же действия, что и владелец', async () => {
+	it('автор сообщения видит все действия, кроме закрепления', async () => {
 		loginAs(AUTHOR_ID);
 		await renderItem();
 
-		expect(within(getActionsArea()).getAllByRole('button')).toHaveLength(4);
+		expect(within(getActionsArea()).getAllByRole('button')).toHaveLength(3);
+		expect(
+			within(getActionsArea()).queryByRole('button', {name: 'pin message'}),
+		).not.toBeInTheDocument();
 	});
 
 	it('чужой авторизованный пользователь не видит панель действий, но видит пикер реакций', async () => {

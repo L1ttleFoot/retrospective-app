@@ -33,7 +33,6 @@ const existingMessage: Message = {
 	color: COLOR,
 	reactions: [],
 	authorId: 'author',
-	ownerId: 'owner',
 };
 
 const getCachedIds = () =>

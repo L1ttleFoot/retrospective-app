@@ -23,7 +23,7 @@ describe('can', () => {
 		expect(can('message.move', author)).toBe(true);
 		expect(can('message.edit', author)).toBe(true);
 		expect(can('message.delete', author)).toBe(true);
-		expect(can('message.pin', author)).toBe(true);
+		expect(can('message.pin', author)).toBe(false);
 	});
 
 	it('author cannot act on messages written by others', () => {

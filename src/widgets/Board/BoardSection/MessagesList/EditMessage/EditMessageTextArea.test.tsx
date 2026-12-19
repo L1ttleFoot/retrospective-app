@@ -34,7 +34,6 @@ const message: Message = {
 	color: '#ffffff',
 	reactions: [],
 	authorId: 'author',
-	ownerId: 'owner',
 };
 
 const getCachedText = () =>

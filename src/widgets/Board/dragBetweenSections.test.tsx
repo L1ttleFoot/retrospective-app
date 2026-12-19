@@ -30,7 +30,6 @@ const message = (id: string, sectionId: string) => ({
 	pinnedAt: null,
 	reactions: [],
 	authorId: OWNER_ID,
-	ownerId: OWNER_ID,
 	createdAt: new Date().toISOString(),
 	updatedAt: new Date().toISOString(),
 });
@@ -66,8 +65,8 @@ describe('перенос карточки между секциями (инте�
 		const onDrop = vi.fn();
 		render(
 			<DropContext.Provider value={onDrop}>
-				<BoardSection id="s1" title="Первая" color="#ffd700" boardId="b1" />
-				<BoardSection id="s2" title="Вторая" color="#00ff00" boardId="b1" />
+				<BoardSection id="s1" title="Первая" color="#ffd700" boardId="b1" ownerId={OWNER_ID} />
+				<BoardSection id="s2" title="Вторая" color="#00ff00" boardId="b1" ownerId={OWNER_ID} />
 			</DropContext.Provider>,
 		);
 
@@ -102,6 +101,7 @@ describe('перенос карточки между секциями (инте�
 			http.get('*/api/boards/:boardId', () =>
 				HttpResponse.json({
 					title: 'Test board',
+					ownerId: OWNER_ID,
 					sections: [
 						{id: 's1', title: 'Первая', color: '#ffd700', boardId: 'b1'},
 						{id: 's2', title: 'Вторая', color: '#00ff00', boardId: 'b1'},
@@ -165,6 +165,7 @@ describe('перенос карточки между секциями (инте�
 			http.get('*/api/boards/:boardId', () =>
 				HttpResponse.json({
 					title: 'Test board',
+					ownerId: OWNER_ID,
 					sections: [
 						{id: 's1', title: 'Первая', color: '#ffd700', boardId: 'b1'},
 						{id: 's2', title: 'Вторая', color: '#00ff00', boardId: 'b1'},

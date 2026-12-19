@@ -34,7 +34,6 @@ export const AddMessage = ({sectionId, handleShowInput, color}: AddItemType) => 
 				createdAt: new Date(),
 				updatedAt: new Date(),
 				authorId: '',
-				ownerId: '',
 			};
 
 			const previousData = updateMessages(queryClient, sectionId, (messages) => [

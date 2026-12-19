@@ -34,7 +34,6 @@ const makeMessage = (reactions: UserReaction[]): Message => ({
 	color: '#ffffff',
 	reactions,
 	authorId: 'author',
-	ownerId: 'owner',
 });
 
 const renderPicker = (reactions: UserReaction[] = []) =>
