@@ -35,4 +35,22 @@ describe('input component', () => {
 
 		expect(screen.getByLabelText('Логин')).toBeRequired();
 	});
+
+	it('объединяет внешний aria-describedby с id ошибки', () => {
+		const {rerender} = render(
+			<Input id="login" aria-describedby="hint" errorText="Введите логин" />,
+		);
+		const input = screen.getByRole('textbox');
+
+		expect(input).toHaveAttribute('aria-describedby', 'hint login-error');
+
+		rerender(<Input id="login" aria-describedby="hint" />);
+		expect(input).toHaveAttribute('aria-describedby', 'hint');
+
+		rerender(<Input id="login" errorText="Введите логин" />);
+		expect(input).toHaveAttribute('aria-describedby', 'login-error');
+
+		rerender(<Input id="login" />);
+		expect(input).not.toHaveAttribute('aria-describedby');
+	});
 });

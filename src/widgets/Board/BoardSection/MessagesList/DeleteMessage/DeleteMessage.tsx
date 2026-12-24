@@ -34,7 +34,7 @@ export const DeleteMessage = ({messageId, sectionId}: DeleteMessageProps) => {
 	};
 
 	return (
-		<IconButton onClick={handleClick} size="small" color="white" aria-label="delete message">
+		<IconButton onClick={handleClick} size="small" color="white" aria-label="Удалить сообщение">
 			<Trash2 />
 		</IconButton>
 	);

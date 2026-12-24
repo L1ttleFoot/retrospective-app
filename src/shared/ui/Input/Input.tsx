@@ -11,6 +11,7 @@ export type InputProps = {
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
 	({error, errorText, label, rightSlot, ...props}, ref) => {
+		const {'aria-describedby': describedBy} = props;
 		const id = props.id ?? props.name;
 		const errorId = id ? `${id}-error` : undefined;
 
@@ -31,7 +32,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 						{...props}
 						id={id}
 						aria-invalid={error || undefined}
-						aria-describedby={errorText ? errorId : undefined}
+						aria-describedby={
+							[describedBy, errorText ? errorId : undefined].filter(Boolean).join(' ') || undefined
+						}
 					/>
 					{rightSlot && <span className={style.rightSlot}>{rightSlot}</span>}
 				</div>

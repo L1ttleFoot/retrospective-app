@@ -24,23 +24,28 @@ export const BoardSection = ({title, color, id, isLocked, ownerId}: BoardSection
 
 	return (
 		<div className={style.boardSection}>
-			<div className={style.boardSectionHeader}>
+			<h2 className={style.boardSectionHeader}>
 				{title}
 				{!isLocked && (
 					<IconButton
 						onClick={() => setShowInput(true)}
 						size={'small'}
 						color={color}
-						aria-label="add-message"
+						aria-label="Добавить сообщение"
 					>
 						<CirclePlus />
 					</IconButton>
 				)}
-			</div>
+			</h2>
 			<DroppableOnDrag dropId={id}>
 				{({isDraggingOver, ...props}) => (
 					<div className={style.boardSectionBody({draggingOver: isDraggingOver})} {...props}>
-						<MessagesList messages={messagesData.messages} color={color} ownerId={ownerId} />
+						<MessagesList
+							messages={messagesData.messages}
+							color={color}
+							ownerId={ownerId}
+							isLocked={isLocked}
+						/>
 
 						{!isLocked && showInput && (
 							<AddMessage sectionId={id} handleShowInput={handleShowInput} color={color} />

@@ -45,7 +45,13 @@ export const ReactionsPicker = ({
 
 	return (
 		<>
-			<IconButton size="verySmall" onClick={toggleOpen} ref={refs.setReference} withTheme>
+			<IconButton
+				size="verySmall"
+				onClick={toggleOpen}
+				ref={refs.setReference}
+				withTheme
+				aria-label="Реакции"
+			>
 				<SmilePlus />
 			</IconButton>
 
@@ -60,6 +66,7 @@ export const ReactionsPicker = ({
 							{enabledReactions.map((reaction: Reaction) => (
 								<ReactionItem
 									key={reaction.name}
+									label={reaction.name}
 									reaction={reaction.char}
 									onClick={() => handleSelectReaction(reaction)}
 								/>

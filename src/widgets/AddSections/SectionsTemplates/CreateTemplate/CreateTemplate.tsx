@@ -3,7 +3,7 @@ import {Bookmark, ChevronRight, X} from 'lucide-react';
 import {useState} from 'react';
 import {useFormContext} from 'react-hook-form';
 
-import {theme} from '@/src/theme';
+import {theme} from '@/src/theme.css';
 import {useTemplates} from '@/store/useTemplates';
 import {toasts} from '@/store/useToasts';
 import {Button} from '@/ui/Button';

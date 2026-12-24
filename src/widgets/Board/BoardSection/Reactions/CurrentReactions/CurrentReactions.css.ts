@@ -7,7 +7,9 @@ export const currentReactions = recipe({
 	base: {
 		display: 'flex',
 		alignItems: 'flex-end',
+		font: 'inherit',
 		fontSize: 14,
+		appearance: 'none',
 		borderRadius: 8,
 		cursor: 'pointer',
 		transition: 'all 0.2s ease-in-out',

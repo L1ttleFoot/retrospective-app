@@ -148,7 +148,6 @@ describe('EditBoard', () => {
 		fireEvent.click(screen.getByRole('button', {name: 'Сохранить'}));
 
 		expect(await screen.findByText('Удаление секций')).toBeInTheDocument();
-		// «?» в названии секции — обычный символ, в регэкспе его надо экранировать
 		expect(screen.getByText(/«Что улучшить\?»/)).toBeInTheDocument();
 		expect(putBodies).toHaveLength(0);
 

@@ -24,7 +24,13 @@ export const BoardBar = ({board}: BoardBarProps) => {
 	const queryKey = ['board', board.id];
 
 	const {mutate, isPending} = useMutation({
-		mutationFn: () => (board.isLocked ? unlockBoard : lockBoard)(board.id),
+		mutationFn: async () => {
+			const isLocked = board.isLocked;
+
+			await (isLocked ? unlockBoard : lockBoard)(board.id);
+
+			return !isLocked;
+		},
 		onMutate: async () => {
 			await queryClient.cancelQueries({queryKey});
 
@@ -40,7 +46,10 @@ export const BoardBar = ({board}: BoardBarProps) => {
 			if (context?.previousData) queryClient.setQueryData(queryKey, context.previousData);
 			toasts.error('Не удалось изменить блокировку доски');
 		},
-		onSuccess: () => queryClient.invalidateQueries({queryKey}),
+		onSuccess: (locking) => {
+			queryClient.invalidateQueries({queryKey});
+			toasts.success(locking ? 'Доска заблокирована' : 'Доска разблокирована');
+		},
 	});
 
 	const handleLogout = async () => {
@@ -53,7 +62,7 @@ export const BoardBar = ({board}: BoardBarProps) => {
 	return (
 		<>
 			<div className={style.boardBar}>
-				<div className={style.boardTitle}>{board.title}</div>
+				<h1 className={style.boardTitle}>{board.title}</h1>
 				{isAuth && (
 					<div className={style.boardControls}>
 						{userData?.id === board.ownerId && (

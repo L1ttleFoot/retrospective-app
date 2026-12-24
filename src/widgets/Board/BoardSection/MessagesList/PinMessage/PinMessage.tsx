@@ -1,6 +1,7 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {BookmarkIcon, BookmarkOffIcon} from 'lucide-react';
 
+import {toasts} from '@/store/useToasts';
 import {IconButton} from '@/ui/IconButton';
 
 import {pinMessage, unpinMessage} from '../../api';
@@ -28,6 +29,7 @@ export const PinMessage = ({pinnedAt, messageId, sectionId}: PinMessageProps) =>
 			),
 		onError: (_err, _vars, previousData) => {
 			restoreMessages(queryClient, sectionId, previousData);
+			toasts.error('Не удалось изменить закрепление сообщения');
 		},
 		onSettled: () => {
 			queryClient.invalidateQueries({queryKey});
@@ -40,7 +42,12 @@ export const PinMessage = ({pinnedAt, messageId, sectionId}: PinMessageProps) =>
 	};
 
 	return (
-		<IconButton onClick={handleClick} size="small" color="white" aria-label="pin message">
+		<IconButton
+			onClick={handleClick}
+			size="small"
+			color="white"
+			aria-label={pinnedAt ? 'Открепить сообщение' : 'Закрепить сообщение'}
+		>
 			{pinnedAt ? <BookmarkOffIcon /> : <BookmarkIcon />}
 		</IconButton>
 	);

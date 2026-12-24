@@ -11,7 +11,6 @@ import {useBoardId} from '@/src/widgets/Board/hooks/useBoardId';
 import {AnimatedIcon} from '@/ui/AnimatedIcon';
 import {IconButton} from '@/ui/IconButton';
 import {Portal} from '@/ui/Portal';
-import {Spacer} from '@/ui/Spacer';
 import {formatDate} from '@/utils/dateUtils';
 
 import {deleteBoard} from '../../api';
@@ -86,13 +85,6 @@ export const BoardsItem = (props: BoardItem) => {
 		setCurrent();
 	};
 
-	const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-		if (e.key !== 'Enter' && e.key !== ' ') return;
-
-		e.preventDefault();
-		handleSelect();
-	};
-
 	return (
 		<motion.div
 			ref={refs.setReference}
@@ -100,26 +92,35 @@ export const BoardsItem = (props: BoardItem) => {
 			animate={{x: 0, opacity: 1}}
 			exit={{x: '-20rem', opacity: 0}}
 			transition={{duration: 0.3, delay: index * 0.05}}
-			onClick={handleSelect}
 			onMouseEnter={() => {
 				if (collapsed) setHovered(true);
 			}}
 			onMouseLeave={() => setHovered(false)}
-			onKeyDown={collapsed ? handleKeyDown : undefined}
-			role={collapsed ? 'button' : undefined}
-			tabIndex={collapsed ? 0 : undefined}
-			aria-label={collapsed ? item.title : undefined}
 			className={styles.item({collapsed, current: item.id === currentBoardId})}
 		>
-			{collapsed ? (
-				<span className={styles.initials}>{getBoardInitials(item.title)}</span>
-			) : (
-				<>
+			<button
+				type="button"
+				className={styles.boardButton({collapsed})}
+				onClick={handleSelect}
+				onFocus={() => {
+					if (collapsed) setHovered(true);
+				}}
+				onBlur={() => setHovered(false)}
+				aria-label={item.title}
+				aria-current={item.id === currentBoardId ? 'page' : undefined}
+			>
+				{collapsed ? (
+					<span className={styles.initials}>{getBoardInitials(item.title)}</span>
+				) : (
 					<div className={styles.info}>
 						<span>{item.title}</span>
 						<span className={styles.createdDate}>{formatDate(item.createdAt)}</span>
 					</div>
-					<Spacer />
+				)}
+			</button>
+
+			{!collapsed && (
+				<>
 					<IconButton
 						size="verySmall"
 						aria-label="Копировать ссылку"

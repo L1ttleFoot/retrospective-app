@@ -1,7 +1,6 @@
 import {beforeEach, describe, expect, it} from 'vitest';
 
-import {darkPalette, lightPalette} from '@/src/theme';
-import {themeVars} from '@/src/theme.css';
+import {darkPalette, lightPalette, themeVars} from '@/src/theme.css';
 
 import {useTheme} from './useTheme';
 

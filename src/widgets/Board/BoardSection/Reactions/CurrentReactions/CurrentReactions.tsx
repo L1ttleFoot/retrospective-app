@@ -28,15 +28,18 @@ export const CurrentReactions = ({
 	return (
 		<>
 			{reactions.map(({name, char, count, isSelected}) => (
-				<div
+				<button
 					key={char}
+					type="button"
+					aria-pressed={isSelected}
+					aria-label={count > 1 ? `${name}, ${count}` : name}
 					onClick={() => handleClickReaction(isSelected, {name, char})}
 					className={styles.currentReactions({selected: isSelected, count: count > 1})}
 					style={{'--accent': color} as CSSProperties}
 				>
 					<div className={styles.reactionValue}>{char}</div>
 					{count > 1 && <div className={styles.reactionCount}>{count}</div>}
-				</div>
+				</button>
 			))}
 		</>
 	);

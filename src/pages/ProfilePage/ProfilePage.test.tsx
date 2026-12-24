@@ -1,6 +1,6 @@
 import {cleanup, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {HttpResponse, http} from 'msw';
+import {HttpResponse, delay, http} from 'msw';
 import {Route, Routes} from 'react-router-dom';
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 
@@ -157,12 +157,36 @@ describe('ProfilePage', () => {
 		expect(useAuth.getState().userData?.displayName).toBe('Иван Петров');
 	});
 
+	it('поле отображаемого имени описано подсказкой', () => {
+		renderProfile();
+
+		expect(screen.getByLabelText('Отображаемое имя')).toHaveAccessibleDescription(
+			'Так вас видят в профиле и в меню аккаунта. Если оставить пустым — покажем логин.',
+		);
+	});
+
+	it('во время сохранения кнопка показывает «Сохраняем…»', async () => {
+		server.use(
+			http.patch('*/api/users', async () => {
+				await delay(50);
+				return HttpResponse.json({});
+			}),
+		);
+		const user = userEvent.setup();
+		renderProfile();
+
+		await user.click(screen.getByRole('button', {name: 'Сохранить'}));
+
+		expect(screen.getByRole('button', {name: 'Сохраняем…'})).toBeDisabled();
+		await waitFor(() => expect(screen.getByRole('button', {name: 'Сохранить'})).toBeEnabled());
+	});
+
 	it('показывает ссылку «К доскам» и заголовок «Профиль»', () => {
 		renderProfile();
 
 		expect(screen.getByRole('link', {name: 'К доскам'})).toBeInTheDocument();
 		expect(screen.getByRole('heading', {name: 'Профиль'})).toBeInTheDocument();
-		expect(screen.getByRole('button', {name: 'settings'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Настройки темы'})).toBeInTheDocument();
 	});
 
 	it('клик по «К доскам» возвращает на главную', async () => {

@@ -1,4 +1,4 @@
-import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
+import {act, cleanup, fireEvent, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type {ComponentProps} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -51,8 +51,6 @@ const renderItem = async (overrides: Partial<MessageItemProps> = {}) => {
 	return result;
 };
 
-const getActionsArea = () => screen.getByLabelText('actions area');
-
 describe('MessageItem', () => {
 	beforeEach(() => {
 		useAuth.setState({userData: undefined, isAuth: false});
@@ -73,34 +71,32 @@ describe('MessageItem', () => {
 		loginAs(OWNER_ID);
 		await renderItem();
 
-		expect(within(getActionsArea()).getAllByRole('button')).toHaveLength(4);
-		expect(
-			within(getActionsArea()).getByRole('button', {name: 'edit message'}),
-		).toBeInTheDocument();
+		expect(screen.getAllByRole('button')).toHaveLength(5);
+		expect(screen.getByRole('button', {name: 'Перетащить сообщение'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Редактировать сообщение'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Закрепить сообщение'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Удалить сообщение'})).toBeInTheDocument();
 	});
 
 	it('автор сообщения видит все действия, кроме закрепления', async () => {
 		loginAs(AUTHOR_ID);
 		await renderItem();
 
-		expect(within(getActionsArea()).getAllByRole('button')).toHaveLength(3);
-		expect(
-			within(getActionsArea()).queryByRole('button', {name: 'pin message'}),
-		).not.toBeInTheDocument();
+		expect(screen.getAllByRole('button')).toHaveLength(4);
+		expect(screen.queryByRole('button', {name: 'Закрепить сообщение'})).not.toBeInTheDocument();
 	});
 
 	it('чужой авторизованный пользователь не видит панель действий, но видит пикер реакций', async () => {
 		loginAs('stranger');
 		await renderItem();
 
-		expect(screen.queryByLabelText('actions area')).not.toBeInTheDocument();
-		expect(screen.getByRole('button')).toBeInTheDocument();
+		expect(screen.queryByRole('button', {name: 'Редактировать сообщение'})).not.toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Реакции'})).toBeInTheDocument();
 	});
 
 	it('гость (без userId) не видит ни действий, ни пикера реакций', async () => {
 		await renderItem();
 
-		expect(screen.queryByLabelText('actions area')).not.toBeInTheDocument();
 		expect(screen.queryByRole('button')).not.toBeInTheDocument();
 	});
 
@@ -108,7 +104,6 @@ describe('MessageItem', () => {
 		loginAs(OWNER_ID);
 		await renderItem({id: 'tempId'});
 
-		expect(screen.queryByLabelText('actions area')).not.toBeInTheDocument();
 		expect(screen.queryByRole('button')).not.toBeInTheDocument();
 	});
 
@@ -132,7 +127,7 @@ describe('MessageItem', () => {
 		loginAs(OWNER_ID);
 		await renderItem();
 		const wrapper = screen.getByText('Привет').closest('[draggable]');
-		const gripButton = within(getActionsArea()).getAllByRole('button')[0];
+		const gripButton = screen.getByRole('button', {name: 'Перетащить сообщение'});
 
 		expect(wrapper).toHaveAttribute('draggable', 'false');
 
@@ -149,7 +144,7 @@ describe('MessageItem', () => {
 		await renderItem();
 		const wrapper = screen.getByText('Привет').closest('[draggable]');
 
-		await user.hover(screen.getByRole('button'));
+		await user.hover(screen.getByRole('button', {name: 'Реакции'}));
 
 		expect(wrapper).toHaveAttribute('draggable', 'false');
 	});
@@ -159,7 +154,7 @@ describe('MessageItem', () => {
 		loginAs(OWNER_ID);
 		await renderItem({onPointerDown});
 
-		fireEvent.pointerDown(within(getActionsArea()).getAllByRole('button')[0]);
+		fireEvent.pointerDown(screen.getByRole('button', {name: 'Перетащить сообщение'}));
 
 		expect(onPointerDown).toHaveBeenCalledTimes(1);
 	});
@@ -169,10 +164,10 @@ describe('MessageItem', () => {
 		loginAs(OWNER_ID);
 		await renderItem();
 
-		await user.click(within(getActionsArea()).getByRole('button', {name: 'edit message'}));
+		await user.click(screen.getByRole('button', {name: 'Редактировать сообщение'}));
 
 		expect(screen.getByRole('textbox')).toHaveValue('Привет');
-		expect(screen.queryByLabelText('actions area')).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', {name: 'Редактировать сообщение'})).not.toBeInTheDocument();
 	});
 
 	it('в режиме редактирования карточка не оставляет место под панель действий', async () => {
@@ -180,7 +175,7 @@ describe('MessageItem', () => {
 		loginAs(OWNER_ID);
 		await renderItem();
 
-		await user.click(within(getActionsArea()).getByRole('button', {name: 'edit message'}));
+		await user.click(screen.getByRole('button', {name: 'Редактировать сообщение'}));
 
 		const card = screen.getByRole('textbox').parentElement as HTMLElement;
 		expect(getComputedStyle(card).paddingRight).toBe('10px');
@@ -200,24 +195,31 @@ describe('MessageItem', () => {
 		loginAs(OWNER_ID);
 		await renderItem();
 
-		const buttons = within(getActionsArea()).getAllByRole('button');
+		const actionNames = [
+			'Перетащить сообщение',
+			'Редактировать сообщение',
+			'Закрепить сообщение',
+			'Удалить сообщение',
+		];
+		const buttons = actionNames.map((name) => screen.getByRole('button', {name}));
+		const grip = screen.getByRole('button', {name: 'Перетащить сообщение'});
+		const area = grip.parentElement?.parentElement as HTMLElement;
 
 		expect(buttons).toHaveLength(4);
 		buttons.forEach((button) => {
 			expect(getComputedStyle(button).opacity).toBe('1');
 		});
-		expect(getComputedStyle(getActionsArea()).width).toBe('32px');
-		expect(getComputedStyle(getActionsArea()).borderRadius).toBe('8px');
+		expect(getComputedStyle(area).width).toBe('32px');
+		expect(getComputedStyle(area).borderRadius).toBe('8px');
 	});
 
 	it('между «Редактировать» и «Удалить» есть разделитель', async () => {
 		loginAs(OWNER_ID);
 		await renderItem();
 
-		const area = getActionsArea();
-		const edit = within(area).getByRole('button', {name: 'edit message'});
-		const remove = within(area).getByRole('button', {name: 'delete message'});
-		const separator = within(area).getByTestId('actions-separator');
+		const edit = screen.getByRole('button', {name: 'Редактировать сообщение'});
+		const remove = screen.getByRole('button', {name: 'Удалить сообщение'});
+		const separator = screen.getByTestId('actions-separator');
 
 		expect(edit.compareDocumentPosition(separator) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 		expect(
@@ -232,11 +234,31 @@ describe('MessageItem', () => {
 		const user = userEvent.setup();
 		loginAs(OWNER_ID);
 		await renderItem();
-		await user.click(within(getActionsArea()).getByRole('button', {name: 'edit message'}));
+		await user.click(screen.getByRole('button', {name: 'Редактировать сообщение'}));
 
 		await user.keyboard('{Enter}');
 
 		expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
 		expect(screen.getByText('Привет')).toBeInTheDocument();
+	});
+
+	it('не-владелец на заблокированной доске не видит панель действий, но видит реакции', async () => {
+		loginAs(AUTHOR_ID);
+		await renderItem({isLocked: true});
+
+		expect(screen.queryByRole('button', {name: 'Перетащить сообщение'})).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', {name: 'Редактировать сообщение'})).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', {name: 'Удалить сообщение'})).not.toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Реакции'})).toBeInTheDocument();
+	});
+
+	it('владелец на заблокированной доске сохраняет панель действий', async () => {
+		loginAs(OWNER_ID);
+		await renderItem({isLocked: true});
+
+		expect(screen.getByRole('button', {name: 'Перетащить сообщение'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Редактировать сообщение'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Закрепить сообщение'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Удалить сообщение'})).toBeInTheDocument();
 	});
 });

@@ -69,7 +69,7 @@ describe('AddMessage', () => {
 	it('показывает поле ввода с подписью и получает фокус', () => {
 		renderAdd();
 
-		const input = screen.getByLabelText('add message text-area');
+		const input = screen.getByLabelText('Текст нового сообщения');
 
 		expect(input).toHaveFocus();
 		expect(input).toHaveValue('');
@@ -80,7 +80,7 @@ describe('AddMessage', () => {
 		const handleShowInput = vi.fn();
 		renderAdd(handleShowInput);
 
-		await user.type(screen.getByLabelText('add message text-area'), 'Новая идея');
+		await user.type(screen.getByLabelText('Текст нового сообщения'), 'Новая идея');
 		await user.keyboard('{Enter}');
 
 		await waitFor(() => expect(requests).toHaveLength(1));
@@ -91,7 +91,7 @@ describe('AddMessage', () => {
 	it('после успешной отправки очищает поле ввода', async () => {
 		const user = userEvent.setup();
 		renderAdd();
-		const input = screen.getByLabelText('add message text-area');
+		const input = screen.getByLabelText('Текст нового сообщения');
 
 		await user.type(input, 'Новая идея');
 		await user.keyboard('{Enter}');
@@ -113,7 +113,7 @@ describe('AddMessage', () => {
 		const user = userEvent.setup();
 		renderAdd();
 
-		await user.type(screen.getByLabelText('add message text-area'), 'Оптимистично');
+		await user.type(screen.getByLabelText('Текст нового сообщения'), 'Оптимистично');
 		await user.keyboard('{Enter}');
 
 		await waitFor(() => expect(getCachedIds()).toEqual(['msg-1', 'tempId']));
@@ -125,7 +125,7 @@ describe('AddMessage', () => {
 		const handleShowInput = vi.fn();
 		renderAdd(handleShowInput);
 
-		await user.type(screen.getByLabelText('add message text-area'), '   ');
+		await user.type(screen.getByLabelText('Текст нового сообщения'), '   ');
 		await user.keyboard('{Enter}');
 
 		expect(handleShowInput).toHaveBeenCalledWith(false);
@@ -136,7 +136,7 @@ describe('AddMessage', () => {
 		const user = userEvent.setup();
 		const handleShowInput = vi.fn();
 		renderAdd(handleShowInput);
-		const input = screen.getByLabelText('add message text-area');
+		const input = screen.getByLabelText('Текст нового сообщения');
 
 		await user.type(input, 'Черновик');
 		await user.keyboard('{Escape}');
@@ -151,7 +151,7 @@ describe('AddMessage', () => {
 		const handleShowInput = vi.fn();
 		renderAdd(handleShowInput);
 
-		await user.type(screen.getByLabelText('add message text-area'), 'Через blur');
+		await user.type(screen.getByLabelText('Текст нового сообщения'), 'Через blur');
 		await user.tab();
 
 		await waitFor(() => expect(requests).toHaveLength(1));
@@ -177,7 +177,7 @@ describe('AddMessage', () => {
 		const user = userEvent.setup();
 		renderAdd();
 
-		await user.type(screen.getByLabelText('add message text-area'), 'Упадёт');
+		await user.type(screen.getByLabelText('Текст нового сообщения'), 'Упадёт');
 		await user.keyboard('{Enter}');
 
 		await waitFor(() =>

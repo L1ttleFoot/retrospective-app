@@ -20,7 +20,7 @@ export const BoardsList = ({collapsed = false}: {collapsed?: boolean}) => {
 	};
 
 	return (
-		<div className={styles.boardsList}>
+		<nav className={styles.boardsList} aria-label="Доски">
 			<AnimatePresence>
 				{(boardsData?.boards ?? []).map((item, index) => (
 					<BoardsItem
@@ -32,6 +32,6 @@ export const BoardsList = ({collapsed = false}: {collapsed?: boolean}) => {
 					/>
 				))}
 			</AnimatePresence>
-		</div>
+		</nav>
 	);
 };

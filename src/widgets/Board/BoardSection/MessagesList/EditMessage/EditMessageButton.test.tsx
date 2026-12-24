@@ -10,7 +10,7 @@ describe('EditMessage (кнопка редактирования)', () => {
 	it('отображает кнопку с подписью для доступности', () => {
 		render(<EditMessage handleClick={vi.fn()} />);
 
-		expect(screen.getByRole('button', {name: 'edit message'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Редактировать сообщение'})).toBeInTheDocument();
 	});
 
 	it('по клику передаёт true в handleClick', async () => {
@@ -18,7 +18,7 @@ describe('EditMessage (кнопка редактирования)', () => {
 		const handleClick = vi.fn();
 		render(<EditMessage handleClick={handleClick} />);
 
-		await user.click(screen.getByRole('button', {name: 'edit message'}));
+		await user.click(screen.getByRole('button', {name: 'Редактировать сообщение'}));
 
 		expect(handleClick).toHaveBeenCalledTimes(1);
 		expect(handleClick).toHaveBeenCalledWith(true);

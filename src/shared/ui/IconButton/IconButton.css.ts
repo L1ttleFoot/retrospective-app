@@ -10,7 +10,12 @@ export const iconButton = recipe({
 		border: 'none',
 		padding: 0,
 		transition: 'all 0.3s ease-in-out',
-		selectors: {'&:hover': {opacity: 0.7}},
+		selectors: {
+			'&:hover': {
+				backgroundColor: 'color-mix(in srgb, currentColor 30%, transparent)',
+				borderRadius: '4px',
+			},
+		},
 	},
 	variants: {
 		size: {

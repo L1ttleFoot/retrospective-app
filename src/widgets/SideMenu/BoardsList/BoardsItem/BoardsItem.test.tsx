@@ -1,6 +1,6 @@
 import {screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {beforeAll, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeAll, describe, expect, it, vi} from 'vitest';
 
 import {Board} from '@/src/widgets/Board/Board.types';
 import {render} from '@/utils/testUtils';
@@ -22,6 +22,10 @@ beforeAll(() => {
 
 	root.id = 'modal-root';
 	document.body.append(root);
+});
+
+afterEach(() => {
+	window.history.pushState({}, '', '/');
 });
 
 describe('BoardsItem collapsed', () => {
@@ -59,6 +63,19 @@ describe('BoardsItem collapsed', () => {
 		expect(tooltip).toHaveTextContent('My test board • 03-03-2026');
 	});
 
+	it('показывает тултип при фокусе на кнопку и скрывает при потере фокуса', async () => {
+		const user = userEvent.setup();
+
+		renderItem(true);
+		await user.tab();
+
+		expect(await screen.findByRole('tooltip')).toHaveTextContent('My test board');
+
+		await user.tab();
+
+		expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+	});
+
 	it('скрывает тултип после клика по плитке', async () => {
 		const user = userEvent.setup();
 
@@ -67,6 +84,16 @@ describe('BoardsItem collapsed', () => {
 		await user.click(screen.getByRole('button', {name: 'My test board'}));
 
 		expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+	});
+
+	it('помечает текущую доску aria-current', () => {
+		window.history.pushState({}, '', '/?id=cmmaik6tx000004l4j2k6fw7p');
+		renderItem(true);
+
+		expect(screen.getByRole('button', {name: 'My test board'})).toHaveAttribute(
+			'aria-current',
+			'page',
+		);
 	});
 });
 
@@ -78,6 +105,48 @@ describe('BoardsItem expanded', () => {
 		expect(screen.getByText('03-03-2026')).toBeInTheDocument();
 		expect(screen.getByRole('button', {name: 'Копировать ссылку'})).toBeInTheDocument();
 		expect(screen.getByRole('button', {name: 'Удалить доску'})).toBeInTheDocument();
+	});
+
+	it('открывает доску кликом и с клавиатуры', async () => {
+		const user = userEvent.setup();
+		const setCurrent = vi.fn();
+
+		renderItem(false, setCurrent);
+
+		const button = screen.getByRole('button', {name: 'My test board'});
+
+		await user.click(button);
+		expect(setCurrent).toHaveBeenCalledTimes(1);
+
+		button.focus();
+		await user.keyboard('{Enter}');
+		expect(setCurrent).toHaveBeenCalledTimes(2);
+	});
+
+	it('держит кнопки действий вне кнопки доски', () => {
+		renderItem(false);
+
+		const boardButton = screen.getByRole('button', {name: 'My test board'});
+		const copyButton = screen.getByRole('button', {name: 'Копировать ссылку'});
+		const deleteButton = screen.getByRole('button', {name: 'Удалить доску'});
+
+		expect(boardButton).not.toContainElement(copyButton);
+		expect(boardButton).not.toContainElement(deleteButton);
+	});
+
+	it('помечает текущую доску aria-current и не помечает остальные', () => {
+		const {unmount} = renderItem(false);
+
+		expect(screen.getByRole('button', {name: 'My test board'})).not.toHaveAttribute('aria-current');
+		unmount();
+
+		window.history.pushState({}, '', '/?id=cmmaik6tx000004l4j2k6fw7p');
+		renderItem(false);
+
+		expect(screen.getByRole('button', {name: 'My test board'})).toHaveAttribute(
+			'aria-current',
+			'page',
+		);
 	});
 
 	it('не показывает тултип при наведении', async () => {

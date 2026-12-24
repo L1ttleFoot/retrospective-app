@@ -10,7 +10,7 @@ export const EditMessage = ({handleClick}: EditMessageProps) => {
 			onClick={() => handleClick(true)}
 			size="small"
 			color="white"
-			aria-label="edit message"
+			aria-label="Редактировать сообщение"
 		>
 			<SquarePenIcon />
 		</IconButton>

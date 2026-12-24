@@ -9,8 +9,12 @@ export const boardSection = style({
 });
 
 export const boardSectionHeader = style({
+	margin: 0,
+	fontSize: 16,
+	fontWeight: 400,
 	width: '100%',
 	height: 24,
+	flexShrink: 0,
 	display: 'flex',
 	flexDirection: 'row',
 	justifyContent: 'center',

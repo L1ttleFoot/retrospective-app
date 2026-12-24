@@ -36,6 +36,27 @@ export const item = recipe({
 	defaultVariants: {collapsed: false, current: false},
 });
 
+export const boardButton = recipe({
+	base: {
+		display: 'flex',
+		alignItems: 'center',
+		border: 0,
+		background: 'transparent',
+		font: 'inherit',
+		color: 'inherit',
+		padding: 0,
+		textAlign: 'left',
+		cursor: 'pointer',
+		flex: 1,
+		minWidth: 0,
+		outline: 'none',
+	},
+	variants: {
+		collapsed: {true: {width: '100%', height: '100%', justifyContent: 'center'}, false: {}},
+	},
+	defaultVariants: {collapsed: false},
+});
+
 export const info = style({display: 'flex', flexDirection: 'column'});
 
 export const createdDate = style({fontSize: 11, color: themeVars.colorSecond});

@@ -37,6 +37,7 @@ export const buttonRecipe = recipe({
 				backgroundColor: themeVars.backgroundThird,
 				color: themeVars.color,
 				border: `2px solid ${themeVars.colors.primary}`,
+				selectors: {'&:hover:not(:disabled)': {backgroundColor: themeVars.hoverAccentBackground}},
 			},
 		},
 	},
