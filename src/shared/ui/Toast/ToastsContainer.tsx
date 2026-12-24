@@ -19,6 +19,7 @@ export const ToastsContainer = () => {
 							initial={{x: '-20rem', opacity: 0}}
 							animate={{x: 0, opacity: 1}}
 							exit={{x: '20rem', opacity: 0}}
+							transition={{duration: 0.25, ease: [0.16, 1, 0.3, 1]}}
 						>
 							<ToastItem toast={toast} />
 						</motion.div>
