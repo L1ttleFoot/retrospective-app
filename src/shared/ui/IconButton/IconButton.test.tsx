@@ -33,4 +33,16 @@ describe('icon button element', () => {
 		await user.click(iconButton);
 		expect(handleClick).toHaveBeenCalledTimes(1);
 	});
+
+	it('should render disabled icon button', () => {
+		render(
+			<IconButton disabled>
+				<div data-testid="icon" />
+			</IconButton>,
+		);
+		const button = screen.getByRole('button');
+		expect(button).toBeDisabled();
+		expect(getComputedStyle(button).opacity).toBe('0.4');
+		expect(getComputedStyle(button).cursor).toBe('default');
+	});
 });

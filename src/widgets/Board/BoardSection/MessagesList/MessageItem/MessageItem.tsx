@@ -39,10 +39,11 @@ type PermissionsArgs = {
 
 const getPermissions = ({userId, ownerId, authorId, isRealMessage, isLocked}: PermissionsArgs) => {
 	const ctx = {userId, ownerId, authorId};
-	const lockedForUser = isLocked && userId !== ownerId;
-	const allow = (action: Action) => isRealMessage && !lockedForUser && can(action, ctx);
+	const isActionDisabled = isLocked && userId !== ownerId;
+	const allow = (action: Action) => isRealMessage && can(action, ctx);
 
 	return {
+		isActionDisabled,
 		canMove: allow('message.move'),
 		canEdit: allow('message.edit'),
 		canDelete: allow('message.delete'),
@@ -94,7 +95,7 @@ export const MessageItem = (props: BoardSection) => {
 
 	const isPinned = Boolean(pinnedAt);
 
-	const {canMove, canEdit, canDelete, canPin, canReact} = getPermissions({
+	const {isActionDisabled, canMove, canEdit, canDelete, canPin, canReact} = getPermissions({
 		userId: userData?.id,
 		ownerId,
 		authorId,
@@ -106,7 +107,7 @@ export const MessageItem = (props: BoardSection) => {
 	return (
 		<div
 			ref={ref}
-			draggable={canMove && isDraggable}
+			draggable={canMove && isDraggable && !isActionDisabled}
 			onDragStart={onDragStart}
 			className={styles.wrapper}
 			style={accent}
@@ -120,9 +121,10 @@ export const MessageItem = (props: BoardSection) => {
 					<div className={styles.actionsTop}>
 						{canMove && (
 							<IconButton
-								onPointerDown={onPointerDown}
-								onMouseEnter={() => setIsDraggable(true)}
-								onMouseLeave={() => setIsDraggable(false)}
+								disabled={isActionDisabled}
+								onPointerDown={isActionDisabled ? undefined : onPointerDown}
+								onMouseEnter={isActionDisabled ? undefined : () => setIsDraggable(true)}
+								onMouseLeave={isActionDisabled ? undefined : () => setIsDraggable(false)}
 								size="small"
 								color="white"
 								aria-label="Перетащить сообщение"
@@ -131,8 +133,15 @@ export const MessageItem = (props: BoardSection) => {
 							</IconButton>
 						)}
 
-						{canEdit && <EditMessage handleClick={handleEditField} />}
-						{canPin && <PinMessage pinnedAt={pinnedAt} messageId={id} sectionId={sectionId} />}
+						{canEdit && <EditMessage handleClick={handleEditField} disabled={isActionDisabled} />}
+						{canPin && (
+							<PinMessage
+								pinnedAt={pinnedAt}
+								messageId={id}
+								sectionId={sectionId}
+								disabled={isActionDisabled}
+							/>
+						)}
 					</div>
 
 					<div className={styles.actionsBottom}>
@@ -143,7 +152,9 @@ export const MessageItem = (props: BoardSection) => {
 								data-testid="actions-separator"
 							/>
 						)}
-						{canDelete && <DeleteMessage messageId={id} sectionId={sectionId} />}
+						{canDelete && (
+							<DeleteMessage messageId={id} sectionId={sectionId} disabled={isActionDisabled} />
+						)}
 					</div>
 				</div>
 			)}

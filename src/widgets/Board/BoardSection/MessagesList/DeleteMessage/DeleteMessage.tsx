@@ -8,9 +8,9 @@ import {deleteMessage} from '../../api';
 import {Message, Section} from '../../BoardSection.types';
 import {messagesKey, restoreMessages, updateMessages} from '../../messagesCache';
 
-type DeleteMessageProps = {messageId: Message['id']; sectionId: Section['id']};
+type DeleteMessageProps = {messageId: Message['id']; sectionId: Section['id']; disabled?: boolean};
 
-export const DeleteMessage = ({messageId, sectionId}: DeleteMessageProps) => {
+export const DeleteMessage = ({messageId, sectionId, disabled}: DeleteMessageProps) => {
 	const queryClient = useQueryClient();
 
 	const {mutate} = useMutation({
@@ -34,7 +34,13 @@ export const DeleteMessage = ({messageId, sectionId}: DeleteMessageProps) => {
 	};
 
 	return (
-		<IconButton onClick={handleClick} size="small" color="white" aria-label="Удалить сообщение">
+		<IconButton
+			onClick={handleClick}
+			disabled={disabled}
+			size="small"
+			color="white"
+			aria-label="Удалить сообщение"
+		>
 			<Trash2 />
 		</IconButton>
 	);

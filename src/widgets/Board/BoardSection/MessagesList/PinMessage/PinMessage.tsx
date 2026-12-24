@@ -8,9 +8,14 @@ import {pinMessage, unpinMessage} from '../../api';
 import {messagesKey, restoreMessages, updateMessages} from '../../messagesCache';
 import {sortMessages} from '../../sortMessages';
 
-type PinMessageProps = {pinnedAt: Date | null; messageId: string; sectionId: string};
+type PinMessageProps = {
+	pinnedAt: Date | null;
+	messageId: string;
+	sectionId: string;
+	disabled?: boolean;
+};
 
-export const PinMessage = ({pinnedAt, messageId, sectionId}: PinMessageProps) => {
+export const PinMessage = ({pinnedAt, messageId, sectionId, disabled}: PinMessageProps) => {
 	const queryClient = useQueryClient();
 
 	const queryKey = messagesKey(sectionId);
@@ -44,6 +49,7 @@ export const PinMessage = ({pinnedAt, messageId, sectionId}: PinMessageProps) =>
 	return (
 		<IconButton
 			onClick={handleClick}
+			disabled={disabled}
 			size="small"
 			color="white"
 			aria-label={pinnedAt ? 'Открепить сообщение' : 'Закрепить сообщение'}
