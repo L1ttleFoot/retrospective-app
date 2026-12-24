@@ -135,6 +135,46 @@ describe('BoardsItem expanded', () => {
 		expect(boardButton).not.toContainElement(deleteButton);
 	});
 
+	it('переносит отступы карточки на кнопку доски', () => {
+		renderItem(false);
+
+		const boardButton = screen.getByRole('button', {name: 'My test board'});
+		const card = boardButton.parentElement;
+
+		expect(card).not.toBeNull();
+		if (!card) return;
+
+		const buttonStyle = getComputedStyle(boardButton);
+		const cardStyle = getComputedStyle(card);
+
+		expect(buttonStyle.paddingTop).toBe('10px');
+		expect(buttonStyle.paddingLeft).toBe('10px');
+		expect(buttonStyle.paddingBottom).toBe('10px');
+		expect(buttonStyle.paddingRight).toBe('0px');
+		expect(buttonStyle.cursor).toBe('pointer');
+		expect(cardStyle.paddingTop).toBe('0px');
+		expect(cardStyle.paddingLeft).toBe('0px');
+		expect(cardStyle.paddingBottom).toBe('0px');
+		expect(cardStyle.paddingRight).toBe('10px');
+		expect(cardStyle.cursor).toBe('auto');
+	});
+
+	it('не добавляет отступы кнопке доски в свёрнутой карточке', () => {
+		renderItem(true);
+
+		const boardButton = screen.getByRole('button', {name: 'My test board'});
+		const card = boardButton.parentElement;
+
+		expect(card).not.toBeNull();
+		if (!card) return;
+
+		const buttonStyle = getComputedStyle(boardButton);
+		const cardStyle = getComputedStyle(card);
+
+		expect(buttonStyle.padding).toBe('0px');
+		expect(cardStyle.padding).toBe('0px');
+	});
+
 	it('помечает текущую доску aria-current и не помечает остальные', () => {
 		const {unmount} = renderItem(false);
 
