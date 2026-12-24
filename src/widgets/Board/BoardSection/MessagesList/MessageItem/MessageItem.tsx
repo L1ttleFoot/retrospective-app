@@ -5,7 +5,7 @@ import {Board} from '@/src/widgets/Board/Board.types';
 import {useAuth} from '@/store/useAuth';
 import {DraggableChildrenProps} from '@/ui/DND/Draggable/DraggableOnDrag';
 import {IconButton} from '@/ui/IconButton';
-import {can} from '@/utils/can';
+import {Action, can} from '@/utils/can';
 
 import {Message, Section} from '../../BoardSection.types';
 import {CurrentReactions} from '../../Reactions/CurrentReactions';
@@ -26,7 +26,30 @@ export type BoardSection = {
 	reactions: Message['reactions'];
 	authorId: Message['authorId'];
 	ownerId: Board['ownerId'];
+	isLocked?: boolean;
 } & DraggableChildrenProps;
+
+type PermissionsArgs = {
+	userId?: string;
+	ownerId: string;
+	authorId: string;
+	isRealMessage: boolean;
+	isLocked: boolean;
+};
+
+const getPermissions = ({userId, ownerId, authorId, isRealMessage, isLocked}: PermissionsArgs) => {
+	const ctx = {userId, ownerId, authorId};
+	const lockedForUser = isLocked && userId !== ownerId;
+	const allow = (action: Action) => isRealMessage && !lockedForUser && can(action, ctx);
+
+	return {
+		canMove: allow('message.move'),
+		canEdit: allow('message.edit'),
+		canDelete: allow('message.delete'),
+		canPin: allow('message.pin'),
+		canReact: isRealMessage && can('message.react', ctx),
+	};
+};
 
 export const MessageItem = (props: BoardSection) => {
 	const {
@@ -37,6 +60,7 @@ export const MessageItem = (props: BoardSection) => {
 		sectionId,
 		authorId,
 		ownerId,
+		isLocked = false,
 		isBeingDragged,
 		ref,
 		onDragStart,
@@ -70,13 +94,13 @@ export const MessageItem = (props: BoardSection) => {
 
 	const isPinned = Boolean(pinnedAt);
 
-	const ctx = {userId: userData?.id, ownerId, authorId};
-	const isRealMessage = id !== 'tempId';
-	const canMove = isRealMessage && can('message.move', ctx);
-	const canEdit = isRealMessage && can('message.edit', ctx);
-	const canDelete = isRealMessage && can('message.delete', ctx);
-	const canPin = isRealMessage && can('message.pin', ctx);
-	const canReact = isRealMessage && can('message.react', ctx);
+	const {canMove, canEdit, canDelete, canPin, canReact} = getPermissions({
+		userId: userData?.id,
+		ownerId,
+		authorId,
+		isRealMessage: id !== 'tempId',
+		isLocked,
+	});
 	const hasActions = canMove || canEdit || canDelete || canPin;
 
 	return (
@@ -92,7 +116,7 @@ export const MessageItem = (props: BoardSection) => {
 			</div>
 
 			{hasActions && (
-				<div className={styles.actionsArea} aria-label="actions area">
+				<div className={styles.actionsArea}>
 					<div className={styles.actionsTop}>
 						{canMove && (
 							<IconButton
@@ -101,6 +125,7 @@ export const MessageItem = (props: BoardSection) => {
 								onMouseLeave={() => setIsDraggable(false)}
 								size="small"
 								color="white"
+								aria-label="Перетащить сообщение"
 							>
 								<GripIcon />
 							</IconButton>

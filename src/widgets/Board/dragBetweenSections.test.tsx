@@ -72,8 +72,7 @@ describe('перенос карточки между секциями (инте�
 
 		await screen.findByText('text-m1');
 		const card = screen.getByText('text-m1').closest('[data-drag-id], div[class]') as HTMLElement;
-		const actions = screen.getByLabelText('actions area');
-		const grip = within(actions).getAllByRole('button')[0];
+		const grip = screen.getByRole('button', {name: 'Перетащить сообщение'});
 		const target = document.querySelector('[data-drop-id="s2"]');
 		expect(target).not.toBeNull();
 
@@ -118,7 +117,7 @@ describe('перенос карточки между секциями (инте�
 		render(<Board />);
 
 		await screen.findByText('text-m1');
-		const grip = within(screen.getByLabelText('actions area')).getAllByRole('button')[0];
+		const grip = screen.getByRole('button', {name: 'Перетащить сообщение'});
 		elementUnderPointer = document.querySelector('[data-drop-id="s2"]');
 
 		await act(async () => {
@@ -184,7 +183,7 @@ describe('перенос карточки между секциями (инте�
 		await screen.findByText('text-m1');
 		const source = document.querySelector('[data-drop-id="s1"]') as HTMLElement;
 		const target = document.querySelector('[data-drop-id="s2"]') as HTMLElement;
-		const grip = within(screen.getByLabelText('actions area')).getAllByRole('button')[0];
+		const grip = screen.getByRole('button', {name: 'Перетащить сообщение'});
 		elementUnderPointer = target;
 
 		await act(async () => {

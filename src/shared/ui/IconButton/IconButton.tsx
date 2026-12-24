@@ -22,11 +22,13 @@ export const IconButton = ({
 	style,
 	...props
 }: IconButtonType) => {
+	const baseClass = styles.iconButton({size, withTheme});
+
 	return (
 		<button
 			ref={ref}
 			type={type}
-			className={[styles.iconButton({size, withTheme}), className].filter(Boolean).join(' ')}
+			className={className ? `${baseClass} ${className}` : baseClass}
 			style={!withTheme && color ? {...style, color} : style}
 			{...props}
 		>

@@ -69,7 +69,7 @@ describe('EditMessageTextArea', () => {
 	it('показывает текст сообщения и получает фокус сразу после открытия', () => {
 		renderTextArea();
 
-		const textarea = screen.getByRole('textbox');
+		const textarea = screen.getByRole('textbox', {name: 'Редактировать сообщение'});
 
 		expect(textarea).toHaveValue(ORIGINAL_TEXT);
 		expect(textarea).toHaveFocus();

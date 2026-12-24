@@ -67,14 +67,14 @@ describe('DeleteMessage', () => {
 	it('отображает кнопку удаления с подписью для доступности', () => {
 		renderDelete();
 
-		expect(screen.getByRole('button', {name: 'delete message'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Удалить сообщение'})).toBeInTheDocument();
 	});
 
 	it('по клику отправляет DELETE на адрес сообщения', async () => {
 		const user = userEvent.setup();
 		renderDelete();
 
-		await user.click(screen.getByRole('button', {name: 'delete message'}));
+		await user.click(screen.getByRole('button', {name: 'Удалить сообщение'}));
 
 		await waitFor(() => expect(requestedPaths).toHaveLength(1));
 		expect(requestedPaths[0]).toBe(`/api/messages/${MESSAGE_ID}`);
@@ -84,7 +84,7 @@ describe('DeleteMessage', () => {
 		const user = userEvent.setup();
 		renderDelete();
 
-		await user.click(screen.getByRole('button', {name: 'delete message'}));
+		await user.click(screen.getByRole('button', {name: 'Удалить сообщение'}));
 
 		await waitFor(() => expect(getCachedIds()).toEqual(['msg-2']));
 	});
@@ -93,7 +93,7 @@ describe('DeleteMessage', () => {
 		const user = userEvent.setup();
 		renderDelete('');
 
-		await user.click(screen.getByRole('button', {name: 'delete message'}));
+		await user.click(screen.getByRole('button', {name: 'Удалить сообщение'}));
 
 		expect(requestedPaths).toHaveLength(0);
 		expect(getCachedIds()).toEqual([MESSAGE_ID, 'msg-2']);
@@ -108,7 +108,7 @@ describe('DeleteMessage', () => {
 		const user = userEvent.setup();
 		renderDelete();
 
-		await user.click(screen.getByRole('button', {name: 'delete message'}));
+		await user.click(screen.getByRole('button', {name: 'Удалить сообщение'}));
 
 		await waitFor(() =>
 			expect(useToast.getState().toasts).toEqual([

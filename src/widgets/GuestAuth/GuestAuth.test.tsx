@@ -46,7 +46,7 @@ describe('GuestAuth', () => {
 		expect(screen.getByLabelText('Ваше имя')).toBeInTheDocument();
 		expect(screen.getByRole('button', {name: 'Войти как гость'})).toBeInTheDocument();
 		expect(screen.getByRole('button', {name: 'Войти'})).toBeInTheDocument();
-		expect(screen.getByRole('button', {name: 'settings'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Настройки темы'})).toBeInTheDocument();
 	});
 
 	it('не отправляет запрос с пустым именем', async () => {

@@ -3,13 +3,13 @@ import * as style from './ReactionItem.css';
 type ReactionItemProps = {label?: string; reaction: string; onClick?: () => void};
 
 export const ReactionItem = (props: ReactionItemProps) => (
-	<span
+	<button
+		type="button"
 		className={`${style.reactionItem} reaction`}
-		role="img"
-		aria-label={props.label || undefined}
-		aria-hidden={!props.label}
+		aria-label={props.label}
+		title={props.label}
 		onClick={props.onClick}
 	>
 		{props.reaction}
-	</span>
+	</button>
 );

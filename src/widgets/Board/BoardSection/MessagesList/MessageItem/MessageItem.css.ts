@@ -4,8 +4,8 @@ import {recipe} from '@vanilla-extract/recipes';
 import {themeVars} from '@/src/theme.css';
 
 const appear = keyframes({
-	from: {opacity: 0, transform: 'translateY(10px) scale(0.97)'},
-	to: {opacity: 1, transform: 'translateY(0) scale(1)'},
+	from: {opacity: 0, transform: 'translateY(10px)'},
+	to: {opacity: 1, transform: 'translateY(0)'},
 });
 
 export const wrapper = style({

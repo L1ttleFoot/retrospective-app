@@ -3,6 +3,7 @@ import {Navigate} from 'react-router-dom';
 
 import {ROUTES} from '@/consts/routes';
 import {useAuth} from '@/store/useAuth';
+import {toasts} from '@/store/useToasts';
 import {DropContext} from '@/ui/DND/DropContext';
 import {ErrorState} from '@/ui/ErrorState';
 import {LoadingSpiner} from '@/ui/LoadingSpiner';
@@ -61,12 +62,13 @@ export const Board = () => {
 			return {previousSource, previousTarget, sourceId, targetId};
 		},
 		onError: (_error, _variables, context) => {
-			if (!context) return;
-
-			restoreMessages(queryClient, context.sourceId, context.previousSource);
-			if (context.targetId) {
-				restoreMessages(queryClient, context.targetId, context.previousTarget);
+			if (context) {
+				restoreMessages(queryClient, context.sourceId, context.previousSource);
+				if (context.targetId) {
+					restoreMessages(queryClient, context.targetId, context.previousTarget);
+				}
 			}
+			toasts.error('Не удалось перенести сообщение');
 		},
 		onSuccess: (_, variables) => {
 			queryClient.invalidateQueries({queryKey: messagesKey(variables.sourceSectionId ?? '')});

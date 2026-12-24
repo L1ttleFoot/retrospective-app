@@ -77,7 +77,7 @@ describe('PinMessage', () => {
 
 		expect(container.querySelector('.lucide-bookmark-off')).not.toBeInTheDocument();
 
-		await user.click(screen.getByRole('button'));
+		await user.click(screen.getByRole('button', {name: 'Закрепить сообщение'}));
 
 		await waitFor(() => expect(requestedPaths).toHaveLength(1));
 		expect(requestedPaths[0]).toBe('/api/messages/msg-1/pin');
@@ -90,7 +90,7 @@ describe('PinMessage', () => {
 
 		expect(container.querySelector('.lucide-bookmark-off')).toBeInTheDocument();
 
-		await user.click(screen.getByRole('button'));
+		await user.click(screen.getByRole('button', {name: 'Открепить сообщение'}));
 
 		await waitFor(() => expect(requestedPaths).toHaveLength(1));
 		expect(requestedPaths[0]).toBe('/api/messages/msg-1/unpin');
@@ -139,9 +139,15 @@ describe('PinMessage', () => {
 		expect(getCachedMessages()[0].pinnedAt).toBeNull();
 	});
 
-	it('кнопка закрепления имеет подпись "pin message"', () => {
+	it('кнопка закрепления имеет подпись «Закрепить сообщение»', () => {
 		renderPin([makeMessage('msg-1')], null);
 
-		expect(screen.getByRole('button', {name: 'pin message'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Закрепить сообщение'})).toBeInTheDocument();
+	});
+
+	it('кнопка открепления имеет подпись «Открепить сообщение»', () => {
+		renderPin([makeMessage('msg-1', {pinnedAt: new Date()})], new Date());
+
+		expect(screen.getByRole('button', {name: 'Открепить сообщение'})).toBeInTheDocument();
 	});
 });

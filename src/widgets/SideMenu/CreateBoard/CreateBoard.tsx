@@ -1,5 +1,5 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
-import {ChangeEvent, useState} from 'react';
+import {ChangeEvent, FormEvent, useState} from 'react';
 import {createSearchParams, useNavigate} from 'react-router-dom';
 
 import {useAuth} from '@/store/useAuth';
@@ -27,12 +27,14 @@ export const CreateBoard = ({autoFocus = false}: {autoFocus?: boolean}) => {
 		},
 	});
 
-	const handleCreate = () => {
-		if (!title) {
+	const handleCreate = (e: FormEvent<HTMLFormElement>) => {
+		e.preventDefault();
+		const trimmed = title.trim();
+		if (!trimmed) {
 			setIsError(true);
 			return;
 		}
-		mutateBoards({title, ownerId: userData?.id || ''});
+		mutateBoards({title: trimmed, ownerId: userData?.id || ''});
 	};
 
 	const handlerChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -41,20 +43,24 @@ export const CreateBoard = ({autoFocus = false}: {autoFocus?: boolean}) => {
 	};
 
 	return (
-		<>
+		<form onSubmit={handleCreate}>
 			<Box m={'0 0 10px 0'}>
 				<Input
 					id="board-title"
+					name="boardTitle"
+					aria-label="Название доски"
 					placeholder="Название доски"
+					autoComplete="off"
 					value={title}
 					onChange={(e) => handlerChange(e)}
 					error={isError}
+					errorText={isError ? 'Введите название доски' : undefined}
 					autoFocus={autoFocus}
 				/>
 			</Box>
-			<Button onClick={handleCreate} fullWidth>
+			<Button type="submit" fullWidth>
 				Создать доску
 			</Button>
-		</>
+		</form>
 	);
 };

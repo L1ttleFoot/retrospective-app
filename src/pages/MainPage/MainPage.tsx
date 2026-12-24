@@ -5,11 +5,11 @@ import * as style from './MainPage.css';
 
 export const MainPage = () => {
 	return (
-		<div className={style.main}>
+		<main className={style.main}>
 			<SideMenu />
 			<div className={style.boardArea}>
 				<Board />
 			</div>
-		</div>
+		</main>
 	);
 };

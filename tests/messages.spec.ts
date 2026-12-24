@@ -34,9 +34,9 @@ test.describe('message actions', () => {
 
     await expect(adminPage.getByText('52')).toBeVisible();
 
-    await adminPage.getByRole('button', { name: 'add-message' }).first().click();
+    await adminPage.getByRole('button', { name: 'Добавить сообщение' }).first().click();
 
-    const textarea = adminPage.getByRole('textbox', { name: 'add message text-area' });
+    const textarea = adminPage.getByRole('textbox', { name: 'Текст нового сообщения' });
 
     await textarea.fill('Мое новое сообщение');
 
@@ -52,15 +52,12 @@ test.describe('message actions', () => {
 
     await expect(guestMessage).toBeVisible();
 
-    const messageItem = adminPage.getByLabel('message-item').filter({ hasText: 'Мое новое сообщение' });
+    const messageItem = adminPage
+      .getByText('Мое новое сообщение', { exact: true })
+      .locator('..')
+      .locator('..');
 
-    const actionsArea = messageItem.getByLabel('actions area');
-
-    await expect(actionsArea).toBeVisible()
-
-    await actionsArea.hover();
-
-    const deleteButton = actionsArea.getByLabel('delete message');
+    const deleteButton = messageItem.getByRole('button', { name: 'Удалить сообщение' });
 
     await expect(deleteButton).toBeVisible();
 

@@ -71,6 +71,7 @@ export const EditMessageTextArea = ({
 			onChange={handleChange}
 			onBlur={handleBlur}
 			onKeyDown={handleEnter}
+			aria-label="Редактировать сообщение"
 			onFocus={(e) => {
 				const val = e.target.value;
 				e.target.value = '';

@@ -93,7 +93,7 @@ export const ProfilePage = () => {
 						<label className={style.label} htmlFor="displayName">
 							Отображаемое имя
 						</label>
-						<span className={style.counter}>
+						<span className={style.counter} aria-live="polite">
 							{displayName.length} / {MAX_LENGTH}
 						</span>
 					</div>
@@ -101,14 +101,15 @@ export const ProfilePage = () => {
 						id="displayName"
 						autoComplete="nickname"
 						maxLength={MAX_LENGTH}
+						aria-describedby="displayName-hint"
 						{...register('displayName')}
 					/>
-					<div className={style.hint}>
-						Так вас видят в шапке и на досках. Если оставить пустым — покажем логин.
+					<div className={style.hint} id="displayName-hint">
+						Так вас видят в профиле и в меню аккаунта. Если оставить пустым — покажем логин.
 					</div>
 					<div className={style.actions}>
 						<Button type="submit" disabled={isPending}>
-							Сохранить
+							{isPending ? 'Сохраняем…' : 'Сохранить'}
 						</Button>
 					</div>
 				</form>

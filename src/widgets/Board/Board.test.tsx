@@ -4,6 +4,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {server} from '@/src/mocks/node';
 import {useAuth} from '@/store/useAuth';
+import {useToast} from '@/store/useToasts';
 import {act, fireEvent, render, screen, waitFor} from '@/utils/testUtils';
 
 import {Board} from './Board';
@@ -119,7 +120,24 @@ describe('Board', () => {
 		renderBoard();
 
 		expect(await screen.findByText('Плюсы')).toBeInTheDocument();
-		expect(screen.queryByRole('button', {name: 'add-message'})).toBeNull();
+		expect(screen.queryByRole('button', {name: 'Добавить сообщение'})).toBeNull();
+	});
+
+	it('доска размечена заголовками h1/h2 и кнопкой добавления сообщения', async () => {
+		server.use(
+			http.get('*/api/boards/:boardId', () =>
+				HttpResponse.json(
+					boardResponse({sections: [{id: 's1', title: 'Плюсы', color: '#ffd700', boardId: 'b1'}]}),
+				),
+			),
+			http.get('*/api/sections/:sectionId/messages', () => HttpResponse.json({messages: []})),
+		);
+
+		renderBoard();
+
+		expect(await screen.findByRole('heading', {level: 1, name: 'Доска'})).toBeInTheDocument();
+		expect(screen.getByRole('heading', {level: 2, name: /Плюсы/})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Добавить сообщение'})).toBeInTheDocument();
 	});
 
 	it('владелец может закреплять и редактировать чужое сообщение без ownerId в ответе API', async () => {
@@ -150,9 +168,9 @@ describe('Board', () => {
 		renderBoard();
 
 		expect(await screen.findByText('Чужое сообщение')).toBeInTheDocument();
-		expect(screen.getByRole('button', {name: 'pin message'})).toBeInTheDocument();
-		expect(screen.getByRole('button', {name: 'edit message'})).toBeInTheDocument();
-		expect(screen.getByRole('button', {name: 'delete message'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Закрепить сообщение'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Редактировать сообщение'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Удалить сообщение'})).toBeInTheDocument();
 	});
 
 	it('повторяет загрузку по кнопке после ошибки', async () => {
@@ -174,6 +192,7 @@ describe('Board', () => {
 	});
 
 	it('оптимистично переключает блокировку доски', async () => {
+		useToast.setState({toasts: []});
 		let boardRequests = 0;
 		server.use(
 			http.get('*/api/boards/:boardId', async () => {
@@ -192,7 +211,12 @@ describe('Board', () => {
 		fireEvent.click(await screen.findByRole('button', {name: 'Заблокировать'}));
 
 		expect(await screen.findByRole('button', {name: 'Разблокировать'})).toBeInTheDocument();
-		expect(screen.queryByRole('button', {name: 'add-message'})).toBeNull();
+		expect(screen.queryByRole('button', {name: 'Добавить сообщение'})).toBeNull();
+		await waitFor(() =>
+			expect(useToast.getState().toasts).toEqual([
+				expect.objectContaining({message: 'Доска заблокирована', toastType: 'success'}),
+			]),
+		);
 	});
 
 	it('владелец открывает настройки доски кнопкой «Редактировать»', async () => {
@@ -303,8 +327,8 @@ describe('Board', () => {
 
 		expect(await screen.findByText('Живая доска')).toBeInTheDocument();
 		expect(boardRequests).toBe(1);
-		await user.click(screen.getByRole('button', {name: 'add-message'}));
-		await user.type(screen.getByLabelText('add message text-area'), 'Привет');
+		await user.click(screen.getByRole('button', {name: 'Добавить сообщение'}));
+		await user.type(screen.getByLabelText('Текст нового сообщения'), 'Привет');
 		await user.keyboard('{Enter}');
 
 		await waitFor(() => expect(authorization).toBe('Bearer guest-token'));
