@@ -11,10 +11,11 @@ export const iconButton = recipe({
 		padding: 0,
 		transition: 'all 0.3s ease-in-out',
 		selectors: {
-			'&:hover': {
+			'&:hover:not(:disabled)': {
 				backgroundColor: 'color-mix(in srgb, currentColor 30%, transparent)',
 				borderRadius: '4px',
 			},
+			'&:disabled': {opacity: 0.4, cursor: 'default'},
 		},
 	},
 	variants: {

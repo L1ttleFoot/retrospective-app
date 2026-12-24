@@ -242,8 +242,19 @@ describe('MessageItem', () => {
 		expect(screen.getByText('Привет')).toBeInTheDocument();
 	});
 
-	it('не-владелец на заблокированной доске не видит панель действий, но видит реакции', async () => {
+	it('не-владелец-автор на заблокированной доске видит панель действий с disabled-кнопками', async () => {
 		loginAs(AUTHOR_ID);
+		await renderItem({isLocked: true});
+
+		expect(screen.getByRole('button', {name: 'Перетащить сообщение'})).toBeDisabled();
+		expect(screen.getByRole('button', {name: 'Редактировать сообщение'})).toBeDisabled();
+		expect(screen.getByRole('button', {name: 'Удалить сообщение'})).toBeDisabled();
+		expect(screen.queryByRole('button', {name: 'Закрепить сообщение'})).not.toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Реакции'})).toBeEnabled();
+	});
+
+	it('не-автор на заблокированной доске не видит панель действий', async () => {
+		loginAs('other-user');
 		await renderItem({isLocked: true});
 
 		expect(screen.queryByRole('button', {name: 'Перетащить сообщение'})).not.toBeInTheDocument();
@@ -252,13 +263,26 @@ describe('MessageItem', () => {
 		expect(screen.getByRole('button', {name: 'Реакции'})).toBeInTheDocument();
 	});
 
+	it('на заблокированной доске сообщение не перетаскивается', async () => {
+		const onPointerDown = vi.fn();
+		loginAs(AUTHOR_ID);
+		await renderItem({isLocked: true, onPointerDown});
+
+		const handle = screen.getByRole('button', {name: 'Перетащить сообщение'});
+		fireEvent.mouseEnter(handle);
+		fireEvent.pointerDown(handle);
+
+		expect(screen.getByText('Привет').closest('[draggable]')).toHaveAttribute('draggable', 'false');
+		expect(onPointerDown).not.toHaveBeenCalled();
+	});
+
 	it('владелец на заблокированной доске сохраняет панель действий', async () => {
 		loginAs(OWNER_ID);
 		await renderItem({isLocked: true});
 
-		expect(screen.getByRole('button', {name: 'Перетащить сообщение'})).toBeInTheDocument();
-		expect(screen.getByRole('button', {name: 'Редактировать сообщение'})).toBeInTheDocument();
-		expect(screen.getByRole('button', {name: 'Закрепить сообщение'})).toBeInTheDocument();
-		expect(screen.getByRole('button', {name: 'Удалить сообщение'})).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'Перетащить сообщение'})).toBeEnabled();
+		expect(screen.getByRole('button', {name: 'Редактировать сообщение'})).toBeEnabled();
+		expect(screen.getByRole('button', {name: 'Закрепить сообщение'})).toBeEnabled();
+		expect(screen.getByRole('button', {name: 'Удалить сообщение'})).toBeEnabled();
 	});
 });
