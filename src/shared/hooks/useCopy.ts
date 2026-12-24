@@ -8,8 +8,10 @@ export const useCopy = () => {
 			await navigator.clipboard.writeText(text);
 			setCopied(true);
 			setTimeout(() => setCopied(false), 2000);
+			return true;
 		} catch (err) {
 			console.error('Ошибка копирования:', err);
+			return false;
 		}
 	};
 

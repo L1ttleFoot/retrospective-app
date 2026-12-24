@@ -1,8 +1,9 @@
 import {screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {afterEach, beforeAll, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {Board} from '@/src/widgets/Board/Board.types';
+import {useToast} from '@/store/useToasts';
 import {render} from '@/utils/testUtils';
 
 import {BoardsItem} from './BoardsItem';
@@ -156,5 +157,48 @@ describe('BoardsItem expanded', () => {
 		await user.hover(screen.getByText('My test board'));
 
 		expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+	});
+});
+
+describe('BoardsItem copy link', () => {
+	const setClipboard = (writeText: ReturnType<typeof vi.fn>) => {
+		Object.defineProperty(navigator, 'clipboard', {value: {writeText}, configurable: true});
+	};
+
+	beforeEach(() => {
+		useToast.setState({toasts: []});
+	});
+
+	afterEach(() => {
+		useToast.setState({toasts: []});
+		Reflect.deleteProperty(navigator, 'clipboard');
+		vi.restoreAllMocks();
+	});
+
+	it('показывает тост при успешном копировании ссылки', async () => {
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		const user = userEvent.setup();
+		setClipboard(writeText);
+		renderItem(false);
+
+		await user.click(screen.getByRole('button', {name: 'Копировать ссылку'}));
+
+		expect(writeText).toHaveBeenCalledTimes(1);
+		expect(useToast.getState().toasts).toEqual([
+			expect.objectContaining({message: 'Ссылка скопирована', toastType: 'success'}),
+		]);
+	});
+
+	it('не показывает тост при ошибке копирования', async () => {
+		const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+		const user = userEvent.setup();
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		setClipboard(writeText);
+		renderItem(false);
+
+		await user.click(screen.getByRole('button', {name: 'Копировать ссылку'}));
+
+		expect(writeText).toHaveBeenCalledTimes(1);
+		expect(useToast.getState().toasts).toHaveLength(0);
 	});
 });
