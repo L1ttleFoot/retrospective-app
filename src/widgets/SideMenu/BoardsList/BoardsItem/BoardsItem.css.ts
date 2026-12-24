@@ -12,7 +12,6 @@ export const item = recipe({
 		borderRadius: 10,
 		background: themeVars.backgroundFourth,
 		boxShadow: themeVars.itemShadow,
-		cursor: 'pointer',
 		flexShrink: 0,
 		gap: 5,
 		border: '2px solid transparent',
@@ -29,7 +28,7 @@ export const item = recipe({
 				alignSelf: 'center',
 				justifyContent: 'center',
 			},
-			false: {padding: 10, height: 'auto', width: '100%', justifyContent: 'flex-start'},
+			false: {paddingRight: 10, height: 'auto', width: '100%', justifyContent: 'flex-start'},
 		},
 		current: {true: {borderColor: themeVars.colors.primary}},
 	},
@@ -52,7 +51,10 @@ export const boardButton = recipe({
 		outline: 'none',
 	},
 	variants: {
-		collapsed: {true: {width: '100%', height: '100%', justifyContent: 'center'}, false: {}},
+		collapsed: {
+			true: {width: '100%', height: '100%', justifyContent: 'center'},
+			false: {padding: '10px 0 10px 10px'},
+		},
 	},
 	defaultVariants: {collapsed: false},
 });
