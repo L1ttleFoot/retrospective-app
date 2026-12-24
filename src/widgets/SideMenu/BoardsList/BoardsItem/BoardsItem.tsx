@@ -8,6 +8,7 @@ import {useNavigate} from 'react-router-dom';
 import {useCopy} from '@/hooks/useCopy';
 import {Board} from '@/src/widgets/Board/Board.types';
 import {useBoardId} from '@/src/widgets/Board/hooks/useBoardId';
+import {toasts} from '@/store/useToasts';
 import {AnimatedIcon} from '@/ui/AnimatedIcon';
 import {IconButton} from '@/ui/IconButton';
 import {Portal} from '@/ui/Portal';
@@ -124,11 +125,13 @@ export const BoardsItem = (props: BoardItem) => {
 					<IconButton
 						size="verySmall"
 						aria-label="Копировать ссылку"
-						onClick={(e) => {
+						onClick={async (e) => {
 							e.stopPropagation();
 							const url = new URL(window.location.href);
 							url.searchParams.set('id', item.id);
-							copy(url.toString());
+							if (await copy(url.toString())) {
+								toasts.success('Ссылка скопирована');
+							}
 						}}
 						withTheme={true}
 					>
