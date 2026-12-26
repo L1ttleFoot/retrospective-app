@@ -20,7 +20,11 @@ const renderAdmin = () =>
 describe('AdminPage', () => {
 	beforeEach(() => {
 		window.history.replaceState(null, '', '/admin');
-		server.use(http.get('*/api/admin/role/get', () => HttpResponse.json([])));
+		server.use(
+			http.get('*/api/admin/users', () => HttpResponse.json({users: []})),
+			http.get('*/api/admin/roles', () => HttpResponse.json({roles: []})),
+			http.get('*/api/admin/reactions', () => HttpResponse.json({reactions: []})),
+		);
 	});
 
 	afterEach(() => {

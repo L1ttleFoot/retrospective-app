@@ -1,69 +1,85 @@
 import {useState} from 'react';
 
-import {Button} from '@/ui/Button';
-import {Input} from '@/ui/Input';
-import {Tab} from '@/ui/Tab/Tab';
-import {Table, TableProps} from '@/ui/Table/Table';
-
 import * as style from './AdminDashboard.css';
-import {CreateReaction} from './CreateReaction';
-import {useAdminDashboard} from './useAdminDashboard';
+import {useAdminReactions, useAdminRoles, useAdminUsers} from './hooks';
+import {ReactionsSection} from './sections/ReactionsSection';
+import {RolesSection} from './sections/RolesSection';
+import {UsersSection} from './sections/UsersSection';
+import type {AdminSection} from './types';
+
+const sections: {value: AdminSection; label: string}[] = [
+	{value: 'users', label: 'Пользователи'},
+	{value: 'roles', label: 'Роли'},
+	{value: 'reactions', label: 'Реакции'},
+];
 
 export const AdminDashboard = () => {
-	const [model, setModel] = useState<'user' | 'role' | 'reaction' | undefined>('role');
+	const [section, setSection] = useState<AdminSection>('users');
+	const users = useAdminUsers();
+	const roles = useAdminRoles();
+	const reactions = useAdminReactions();
 
-	const {data} = useAdminDashboard({model});
-
-	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		setModel(e.target.value as 'user' | 'role' | 'reaction');
+	const counts: Record<AdminSection, number | undefined> = {
+		users: users.data?.length,
+		roles: roles.data?.length,
+		reactions: reactions.data?.length,
 	};
 
-	const tabs = [
-		{label: 'Роли', value: 'role'},
-		{label: 'Полльзователи', value: 'user'},
-		{label: 'Реакции', value: 'reaction'},
-	] as const;
-
 	return (
-		<div className={style.adminDashboard}>
-			<div className={style.dashboardHeader}>Admin Dashboard</div>
-			<div className={style.dashboardBody}>
-				<div className={style.tabs}>
-					{tabs.map((tab) => (
-						<Tab
-							key={tab.value}
-							name="AdminTabs"
-							value={tab.value}
-							checked={model === tab.value}
-							label={tab.label}
-							onChange={handleChange}
-						/>
-					))}
-				</div>
-				{data && <Table data={data as unknown as TableProps['data']} />}
-			</div>
+		<div className={style.layout}>
+			<nav className={style.nav} aria-label="Разделы админ-панели">
+				<h2 className={style.navTitle}>Администрирование</h2>
+				{sections.map((item) => (
+					<button
+						key={item.value}
+						type="button"
+						className={style.navItem}
+						aria-current={section === item.value ? 'page' : undefined}
+						onClick={() => setSection(item.value)}
+					>
+						<span>{item.label}</span>
+						{counts[item.value] !== undefined && (
+							<span className={style.count}>{counts[item.value]}</span>
+						)}
+					</button>
+				))}
+			</nav>
 
-			{model === 'role' && (
-				<div className={style.createWrapper}>
-					<h3>Создать роль</h3>
-					<div className={style.createActions}>
-						<Input />
-						<Button>Создать</Button>
-					</div>
+			<main className={style.main}>
+				<div className={style.panel}>
+					{section === 'users' && (
+						<UsersSection
+							users={users.data ?? []}
+							roles={roles.data ?? []}
+							isLoading={users.isPending}
+							error={users.error}
+							onRetry={() => {
+								void users.refetch();
+							}}
+						/>
+					)}
+					{section === 'roles' && (
+						<RolesSection
+							roles={roles.data ?? []}
+							isLoading={roles.isPending}
+							error={roles.error}
+							onRetry={() => {
+								void roles.refetch();
+							}}
+						/>
+					)}
+					{section === 'reactions' && (
+						<ReactionsSection
+							reactions={reactions.data ?? []}
+							isLoading={reactions.isPending}
+							error={reactions.error}
+							onRetry={() => {
+								void reactions.refetch();
+							}}
+						/>
+					)}
 				</div>
-			)}
-			{model === 'user' && (
-				<div className={style.createWrapper}>
-					<h3>Создать пользователя</h3>
-					<div className={style.createActions}>
-						<Input />
-						<Input />
-						<Input />
-						<Button>Создать</Button>
-					</div>
-				</div>
-			)}
-			{model === 'reaction' && <CreateReaction />}
+			</main>
 		</div>
 	);
 };
