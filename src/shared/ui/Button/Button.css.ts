@@ -31,6 +31,20 @@ export const buttonRecipe = recipe({
 
 	variants: {
 		fullWidth: {true: {maxWidth: '100%'}, false: {maxWidth: '180px'}},
+		compact: {
+			true: {
+				height: 32,
+				minHeight: 32,
+				padding: '0 12px',
+				borderRadius: 8,
+				fontSize: 13,
+				gap: 6,
+				width: 'auto',
+				maxWidth: 'none',
+				flexShrink: 0,
+			},
+			false: {},
+		},
 		variant: {
 			primary: {},
 			outline: {
@@ -42,7 +56,7 @@ export const buttonRecipe = recipe({
 		},
 	},
 
-	defaultVariants: {fullWidth: false, variant: 'primary'},
+	defaultVariants: {fullWidth: false, compact: false, variant: 'primary'},
 });
 
 export type ButtonVariants = RecipeVariants<typeof buttonRecipe>;
