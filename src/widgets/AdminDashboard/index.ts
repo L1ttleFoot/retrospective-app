@@ -1,1 +1,1 @@
-export {AdminDashboard} from './AdminDashboard';
+export {AdminDashboard, ReactionsRoute, RolesRoute, UsersRoute} from './AdminDashboard';

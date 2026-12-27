@@ -1,14 +1,16 @@
 import {screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {HttpResponse, delay, http} from 'msw';
+import {Navigate, Route, Routes} from 'react-router-dom';
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 
+import {ROUTES} from '@/consts/routes';
 import {server} from '@/src/mocks/node';
 import {useAuth} from '@/store/useAuth';
 import {useToast} from '@/store/useToasts';
 import {cleanup, render} from '@/utils/testUtils';
 
-import {AdminDashboard} from './AdminDashboard';
+import {AdminDashboard, ReactionsRoute, RolesRoute, UsersRoute} from './AdminDashboard';
 
 const users = [
 	{id: 'u1', username: 'ivan', displayName: 'Иван Петров', isGuest: false, roles: ['USER']},
@@ -21,6 +23,22 @@ const roles = [
 ];
 
 const reactions = [{id: 1, name: 'fire', char: '🔥', usageCount: 0}];
+
+const renderDashboard = (path: string = ROUTES.ADMIN) => {
+	window.history.replaceState(null, '', path);
+
+	return render(
+		<Routes>
+			<Route path={ROUTES.ADMIN} element={<AdminDashboard />}>
+				<Route index element={<Navigate to={ROUTES.ADMIN_USERS} replace />} />
+				<Route path={ROUTES.ADMIN_USERS} element={<UsersRoute />} />
+				<Route path={ROUTES.ADMIN_ROLES} element={<RolesRoute />} />
+				<Route path={ROUTES.ADMIN_REACTIONS} element={<ReactionsRoute />} />
+				<Route path="*" element={<Navigate to={ROUTES.ADMIN_USERS} replace />} />
+			</Route>
+		</Routes>,
+	);
+};
 
 describe('AdminDashboard', () => {
 	beforeEach(() => {
@@ -36,62 +54,89 @@ describe('AdminDashboard', () => {
 	afterEach(() => {
 		cleanup();
 		useToast.setState({toasts: []});
+		window.history.replaceState(null, '', '/');
 	});
 
-	it('рендерит сайдбар с разделами и счётчиками, по умолчанию активны «Пользователи»', async () => {
-		render(<AdminDashboard />);
+	it('редиректит /admin на /admin/users и показывает сайдбар со счётчиками', async () => {
+		renderDashboard(ROUTES.ADMIN);
 
 		const nav = screen.getByRole('navigation', {name: 'Разделы админ-панели'});
-		const usersButton = within(nav).getByRole('button', {name: /Пользователи/});
-		const rolesButton = within(nav).getByRole('button', {name: /Роли/});
-		const reactionsButton = within(nav).getByRole('button', {name: /Реакции/});
+		const usersLink = within(nav).getByRole('link', {name: /Пользователи/});
+		const rolesLink = within(nav).getByRole('link', {name: /Роли/});
+		const reactionsLink = within(nav).getByRole('link', {name: /Реакции/});
 
-		expect(usersButton).toHaveAttribute('aria-current', 'page');
-		expect(rolesButton).not.toHaveAttribute('aria-current');
-		expect(reactionsButton).not.toHaveAttribute('aria-current');
+		await waitFor(() => expect(window.location.pathname).toBe(ROUTES.ADMIN_USERS));
+		expect(usersLink).toHaveAttribute('aria-current', 'page');
+		expect(rolesLink).not.toHaveAttribute('aria-current');
+		expect(reactionsLink).not.toHaveAttribute('aria-current');
 
 		await waitFor(() => {
-			expect(within(nav).getByRole('button', {name: /Пользователи/})).toHaveTextContent('2');
-			expect(within(nav).getByRole('button', {name: /Роли/})).toHaveTextContent('2');
-			expect(within(nav).getByRole('button', {name: /Реакции/})).toHaveTextContent('1');
+			expect(within(nav).getByRole('link', {name: /Пользователи/})).toHaveTextContent('2');
+			expect(within(nav).getByRole('link', {name: /Роли/})).toHaveTextContent('2');
+			expect(within(nav).getByRole('link', {name: /Реакции/})).toHaveTextContent('1');
 		});
 
 		expect(screen.getByRole('heading', {name: 'Пользователи'})).toBeInTheDocument();
 		expect(screen.getByText('Иван Петров')).toBeInTheDocument();
 	});
 
-	it('переключает разделы по клику и показывает раздел ролей', async () => {
+	it('редиректит неизвестный подпуть /admin на /admin/users', async () => {
+		renderDashboard('/admin/unknown');
+
+		await waitFor(() => expect(window.location.pathname).toBe(ROUTES.ADMIN_USERS));
+		expect(await screen.findByRole('heading', {name: 'Пользователи'})).toBeInTheDocument();
+	});
+
+	it('переключает разделы по клику и обновляет URL', async () => {
 		const user = userEvent.setup();
-		render(<AdminDashboard />);
+		renderDashboard(ROUTES.ADMIN_USERS);
 
 		const nav = screen.getByRole('navigation', {name: 'Разделы админ-панели'});
 		await screen.findByText('Иван Петров');
 
-		await user.click(within(nav).getByRole('button', {name: /Роли/}));
-		expect(within(nav).getByRole('button', {name: /Роли/})).toHaveAttribute('aria-current', 'page');
-		expect(within(nav).getByRole('button', {name: /Пользователи/})).not.toHaveAttribute(
+		await user.click(within(nav).getByRole('link', {name: /Роли/}));
+		expect(window.location.pathname).toBe(ROUTES.ADMIN_ROLES);
+		expect(within(nav).getByRole('link', {name: /Роли/})).toHaveAttribute('aria-current', 'page');
+		expect(within(nav).getByRole('link', {name: /Пользователи/})).not.toHaveAttribute(
 			'aria-current',
 		);
 		expect(screen.getByRole('heading', {name: 'Роли'})).toBeInTheDocument();
 		expect(screen.getByText('ADMIN')).toBeInTheDocument();
 
-		await user.click(within(nav).getByRole('button', {name: /Реакции/}));
-		expect(within(nav).getByRole('button', {name: /Реакции/})).toHaveAttribute(
+		await user.click(within(nav).getByRole('link', {name: /Реакции/}));
+		expect(window.location.pathname).toBe(ROUTES.ADMIN_REACTIONS);
+		expect(within(nav).getByRole('link', {name: /Реакции/})).toHaveAttribute(
 			'aria-current',
 			'page',
 		);
-		expect(within(nav).getByRole('button', {name: /Роли/})).not.toHaveAttribute('aria-current');
+		expect(within(nav).getByRole('link', {name: /Роли/})).not.toHaveAttribute('aria-current');
 		expect(screen.queryByRole('heading', {name: 'Роли'})).not.toBeInTheDocument();
 		expect(screen.getByRole('heading', {name: 'Реакции'})).toBeInTheDocument();
 		expect(screen.getByText('fire')).toBeInTheDocument();
 		expect(screen.getByText('🔥')).toBeInTheDocument();
 
-		await user.click(within(nav).getByRole('button', {name: /Пользователи/}));
-		expect(within(nav).getByRole('button', {name: /Пользователи/})).toHaveAttribute(
+		await user.click(within(nav).getByRole('link', {name: /Пользователи/}));
+		expect(window.location.pathname).toBe(ROUTES.ADMIN_USERS);
+		expect(within(nav).getByRole('link', {name: /Пользователи/})).toHaveAttribute(
 			'aria-current',
 			'page',
 		);
 		expect(await screen.findByText('Иван Петров')).toBeInTheDocument();
+	});
+
+	it('открывает раздел по прямому адресу', async () => {
+		renderDashboard(ROUTES.ADMIN_REACTIONS);
+
+		const nav = screen.getByRole('navigation', {name: 'Разделы админ-панели'});
+		expect(within(nav).getByRole('link', {name: /Реакции/})).toHaveAttribute(
+			'aria-current',
+			'page',
+		);
+		expect(within(nav).getByRole('link', {name: /Пользователи/})).not.toHaveAttribute(
+			'aria-current',
+		);
+		expect(screen.getByRole('heading', {name: 'Реакции'})).toBeInTheDocument();
+		expect(await screen.findByText('fire')).toBeInTheDocument();
 	});
 
 	it('при ошибке загрузки пользователей показывает ErrorState и повторяет запрос', async () => {
@@ -106,7 +151,7 @@ describe('AdminDashboard', () => {
 			}),
 		);
 		const user = userEvent.setup();
-		render(<AdminDashboard />);
+		renderDashboard();
 
 		expect(
 			await screen.findByText('Ошибка на стороне сервера. Попробуйте позже'),
@@ -125,7 +170,7 @@ describe('AdminDashboard', () => {
 				return HttpResponse.json({users});
 			}),
 		);
-		render(<AdminDashboard />);
+		renderDashboard();
 
 		expect(screen.getByRole('status')).toHaveTextContent('Загружаем…');
 		expect(await screen.findByText('Иван Петров')).toBeInTheDocument();
