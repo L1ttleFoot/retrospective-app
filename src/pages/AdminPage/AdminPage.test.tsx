@@ -1,10 +1,12 @@
 import {screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {HttpResponse, http} from 'msw';
-import {Route, Routes} from 'react-router-dom';
+import {Navigate, Route, Routes} from 'react-router-dom';
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 
+import {ROUTES} from '@/consts/routes';
 import {server} from '@/src/mocks/node';
+import {ReactionsRoute, RolesRoute, UsersRoute} from '@/src/widgets/AdminDashboard';
 import {render} from '@/utils/testUtils';
 
 import {AdminPage} from './AdminPage';
@@ -12,14 +14,19 @@ import {AdminPage} from './AdminPage';
 const renderAdmin = () =>
 	render(
 		<Routes>
-			<Route path="/admin" element={<AdminPage />} />
-			<Route path="/" element={<div>главная страница</div>} />
+			<Route path={ROUTES.ADMIN} element={<AdminPage />}>
+				<Route index element={<Navigate to={ROUTES.ADMIN_USERS} replace />} />
+				<Route path={ROUTES.ADMIN_USERS} element={<UsersRoute />} />
+				<Route path={ROUTES.ADMIN_ROLES} element={<RolesRoute />} />
+				<Route path={ROUTES.ADMIN_REACTIONS} element={<ReactionsRoute />} />
+			</Route>
+			<Route path={ROUTES.HOME} element={<div>главная страница</div>} />
 		</Routes>,
 	);
 
 describe('AdminPage', () => {
 	beforeEach(() => {
-		window.history.replaceState(null, '', '/admin');
+		window.history.replaceState(null, '', ROUTES.ADMIN);
 		server.use(
 			http.get('*/api/admin/users', () => HttpResponse.json({users: []})),
 			http.get('*/api/admin/roles', () => HttpResponse.json({roles: []})),

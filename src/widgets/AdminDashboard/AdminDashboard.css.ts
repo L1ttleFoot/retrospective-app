@@ -48,6 +48,7 @@ export const navItem = style({
 	gap: 8,
 	width: '100%',
 	height: 36,
+	boxSizing: 'border-box',
 	padding: '0 10px',
 	border: 'none',
 	borderRadius: 8,
@@ -56,6 +57,7 @@ export const navItem = style({
 	fontFamily: 'inherit',
 	fontSize: 14,
 	textAlign: 'left',
+	textDecoration: 'none',
 	cursor: 'pointer',
 	transition: 'background-color 0.2s ease-in-out, color 0.2s ease-in-out',
 
