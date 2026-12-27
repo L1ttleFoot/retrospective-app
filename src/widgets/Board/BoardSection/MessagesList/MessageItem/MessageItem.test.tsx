@@ -1,8 +1,10 @@
 import {act, cleanup, fireEvent, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import {HttpResponse, delay, http} from 'msw';
 import type {ComponentProps} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
+import {server} from '@/src/mocks/node';
 import {useAuth} from '@/store/useAuth';
 import {render} from '@/utils/testUtils';
 
@@ -70,6 +72,7 @@ describe('MessageItem', () => {
 	it('владелец доски видит все действия: перенос, закрепление, редактирование и удаление', async () => {
 		loginAs(OWNER_ID);
 		await renderItem();
+		await screen.findByRole('button', {name: 'Реакции'});
 
 		expect(screen.getAllByRole('button')).toHaveLength(5);
 		expect(screen.getByRole('button', {name: 'Перетащить сообщение'})).toBeInTheDocument();
@@ -81,6 +84,7 @@ describe('MessageItem', () => {
 	it('автор сообщения видит все действия, кроме закрепления', async () => {
 		loginAs(AUTHOR_ID);
 		await renderItem();
+		await screen.findByRole('button', {name: 'Реакции'});
 
 		expect(screen.getAllByRole('button')).toHaveLength(4);
 		expect(screen.queryByRole('button', {name: 'Закрепить сообщение'})).not.toBeInTheDocument();
@@ -91,7 +95,20 @@ describe('MessageItem', () => {
 		await renderItem();
 
 		expect(screen.queryByRole('button', {name: 'Редактировать сообщение'})).not.toBeInTheDocument();
-		expect(screen.getByRole('button', {name: 'Реакции'})).toBeInTheDocument();
+		expect(await screen.findByRole('button', {name: 'Реакции'})).toBeInTheDocument();
+	});
+
+	it('пока список реакций загружается, не показывает пикер реакций', async () => {
+		server.use(
+			http.get('*/api/reactions', async () => {
+				await delay('infinite');
+				return HttpResponse.json([]);
+			}),
+		);
+		loginAs('stranger');
+		await renderItem();
+
+		expect(screen.queryByRole('button', {name: 'Реакции'})).not.toBeInTheDocument();
 	});
 
 	it('гость (без userId) не видит ни действий, ни пикера реакций', async () => {
@@ -144,7 +161,7 @@ describe('MessageItem', () => {
 		await renderItem();
 		const wrapper = screen.getByText('Привет').closest('[draggable]');
 
-		await user.hover(screen.getByRole('button', {name: 'Реакции'}));
+		await user.hover(await screen.findByRole('button', {name: 'Реакции'}));
 
 		expect(wrapper).toHaveAttribute('draggable', 'false');
 	});
@@ -250,7 +267,7 @@ describe('MessageItem', () => {
 		expect(screen.getByRole('button', {name: 'Редактировать сообщение'})).toBeDisabled();
 		expect(screen.getByRole('button', {name: 'Удалить сообщение'})).toBeDisabled();
 		expect(screen.queryByRole('button', {name: 'Закрепить сообщение'})).not.toBeInTheDocument();
-		expect(screen.getByRole('button', {name: 'Реакции'})).toBeEnabled();
+		expect(await screen.findByRole('button', {name: 'Реакции'})).toBeEnabled();
 	});
 
 	it('не-автор на заблокированной доске не видит панель действий', async () => {
@@ -260,7 +277,7 @@ describe('MessageItem', () => {
 		expect(screen.queryByRole('button', {name: 'Перетащить сообщение'})).not.toBeInTheDocument();
 		expect(screen.queryByRole('button', {name: 'Редактировать сообщение'})).not.toBeInTheDocument();
 		expect(screen.queryByRole('button', {name: 'Удалить сообщение'})).not.toBeInTheDocument();
-		expect(screen.getByRole('button', {name: 'Реакции'})).toBeInTheDocument();
+		expect(await screen.findByRole('button', {name: 'Реакции'})).toBeInTheDocument();
 	});
 
 	it('на заблокированной доске сообщение не перетаскивается', async () => {
