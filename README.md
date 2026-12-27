@@ -41,14 +41,25 @@ pnpm exec playwright test
 ## Переменные окружения
 
 - `VITE_BASE_URL` — база API. Пусто — запросы идут на тот же origin (`/api/...`).
-- `VITE_TELEGRAM_CLIENT_ID` — `client_id` для входа через Telegram (опционально).
+- `VITE_TELEGRAM_CLIENT_ID` — `client_id` для входа через Telegram (опционально). В Docker-сборке передаётся через build-arg из GitHub Variable `VITE_TELEGRAM_CLIENT_ID`.
 - `TEST_USER_LOGIN`, `TEST_USER_PASSWORD`, `TEST_BOARD_ID` — только для Playwright.
+
+## Маршруты и API
+
+`/admin` доступен только роли `ADMIN` и редиректит на `/admin/users`. Разделы: `/admin/users`, `/admin/roles`, `/admin/reactions`; неизвестный подпуть возвращает на `/admin/users`.
+
+Справочник доступных реакций для пикера загружается с `GET /api/reactions`.
+
+## CI/CD
+
+- PR — `ci.yml`: установка зависимостей, unit-тесты, сборка, уведомление в Telegram.
+- Push в `master` и теги `v*` — `publish.yml`: CI, сборка и публикация образа (`linux/amd64`, `linux/arm64`) в `ghcr.io/l1ttlefoot/retrospective-app:latest`.
 
 ## Структура
 
 - `src/app` — инициализация приложения, роутер, QueryClient.
 - `src/pages` — страницы (Login, Register, Profile, Admin, Main, 403, 404).
-- `src/widgets` — крупные блоки: Board, SideMenu, AppBar, AdminDashboard, AddSections.
+- `src/widgets` — крупные блоки: Board, SideMenu, AdminDashboard, Settings, GuestAuth, EditBoard, AddSections, AuthLayout.
 - `src/shared` — UI, константы, хуки, типы, утилиты.
 - `src/store` — сторы Zustand (auth, тема, тосты, шаблоны, боковое меню).
 - `src/mocks` — MSW-обработчики для тестов.
