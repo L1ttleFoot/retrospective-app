@@ -12,6 +12,7 @@ import {AddSectionsModal} from '../AddSections';
 import {GuestAuth} from '../GuestAuth';
 import * as style from './Board.css';
 import {BoardBar} from './BoardBar';
+import {BoardInit} from './BoardInit';
 import {BoardSection} from './BoardSection';
 import {updateMessage} from './BoardSection/api';
 import {
@@ -91,9 +92,7 @@ export const Board = () => {
 
 		return (
 			<div className={style.board}>
-				<div className={style.emptyState}>
-					<p className={style.emptyText}>Выберите доску из списка слева или создайте новую.</p>
-				</div>
+				<BoardInit />
 			</div>
 		);
 	}

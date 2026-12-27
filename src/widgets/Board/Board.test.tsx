@@ -67,13 +67,18 @@ describe('Board', () => {
 		expect(screen.queryByRole('button', {name: 'settings'})).toBeNull();
 	});
 
-	it('обычному авторизованному на / без id не показывает настройки', () => {
+	it('обычному авторизованному на / без id показывает стартовый экран', () => {
 		window.history.replaceState(null, '', '/');
 		render(<Board />);
 
+		expect(screen.getByRole('heading', {name: 'Начните обсуждение'})).toBeInTheDocument();
 		expect(
-			screen.getByText('Выберите доску из списка слева или создайте новую.'),
+			screen.getByText('Выберите доску в списке слева или создайте новую'),
 		).toBeInTheDocument();
+		expect(screen.getByText('Создайте доску')).toBeInTheDocument();
+		expect(screen.getByText('Добавьте секции')).toBeInTheDocument();
+		expect(screen.getByText('Обсуждайте и решайте')).toBeInTheDocument();
+		expect(screen.queryByRole('button', {name: /Создать доску/})).toBeNull();
 		expect(screen.queryByRole('button', {name: 'settings'})).toBeNull();
 	});
 
@@ -411,7 +416,7 @@ describe('Board', () => {
 		expect(screen.queryByText('Чтобы создавать доски, войдите в аккаунт.')).toBeNull();
 		expect(screen.queryByRole('link', {name: 'Войти'})).toBeNull();
 		expect(screen.queryByRole('button', {name: 'settings'})).toBeNull();
-		expect(screen.queryByText('Выберите доску из списка слева или создайте новую.')).toBeNull();
+		expect(screen.queryByRole('heading', {name: 'Начните обсуждение'})).toBeNull();
 	});
 
 	it('гость на доске открывает меню аккаунта и выходит через него', async () => {
