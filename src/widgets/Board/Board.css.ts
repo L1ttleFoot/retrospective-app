@@ -34,5 +34,3 @@ export const emptyState = style({
 	textAlign: 'center',
 	color: themeVars.colorSecond,
 });
-
-export const emptyText = style({maxWidth: 420, margin: 0});
