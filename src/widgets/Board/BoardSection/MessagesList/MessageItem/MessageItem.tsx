@@ -10,7 +10,7 @@ import {Action, can} from '@/utils/can';
 import {Message, Section} from '../../BoardSection.types';
 import {CurrentReactions} from '../../Reactions/CurrentReactions';
 import {ReactionsPicker} from '../../Reactions/ReactionsPicker';
-import {reactionList} from '../../Reactions/ReactionsPicker/ReactionsPicker.consts';
+import {useReactionsData} from '../../useReactionsData';
 import {DeleteMessage} from './../DeleteMessage';
 import {EditMessage, EditMessageTextArea} from '../EditMessage';
 import {PinMessage} from '../PinMessage';
@@ -70,6 +70,7 @@ export const MessageItem = (props: BoardSection) => {
 	} = props;
 
 	const {userData} = useAuth();
+	const {reactions: availableReactions} = useReactionsData();
 
 	const [isEdit, setIsEdit] = useState(false);
 	const [isDraggable, setIsDraggable] = useState(false);
@@ -160,14 +161,14 @@ export const MessageItem = (props: BoardSection) => {
 			)}
 
 			<div className={styles.reactionsArea}>
-				{canReact && (
+				{canReact && availableReactions?.length ? (
 					<ReactionsPicker
 						reactions={reactions}
 						messageId={id}
 						sectionId={sectionId}
-						enabledReactions={reactionList}
+						enabledReactions={availableReactions}
 					/>
-				)}
+				) : null}
 				<CurrentReactions
 					reactions={reactions}
 					color={color}

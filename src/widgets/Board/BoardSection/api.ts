@@ -19,6 +19,8 @@ type unpinMessageProps = {messageId: Message['id']};
 
 type handleReactionProps = {messageId: Message['id']; reaction: Reaction};
 
+type reactionResponse = Reaction & {id: number};
+
 export const createMessage = async ({text, sectionId}: createMessageProps): Promise<Message> => {
 	//await ensureSession();
 
@@ -31,6 +33,12 @@ export const getMessages = async (sectionId: Section['id']): Promise<{messages: 
 	const response = await api.get(`/api/sections/${sectionId}/messages`);
 
 	return response.data;
+};
+
+export const getReactions = async (): Promise<Reaction[]> => {
+	const response = await api.get<{reactions: reactionResponse[]}>('/api/reactions');
+
+	return response.data.reactions;
 };
 
 export const updateMessage = async ({messageId, dto}: updateMessageProps): Promise<Message[]> => {

@@ -1,6 +1,15 @@
 import {HttpResponse, http} from 'msw';
 
 export const handlers = [
+	http.get('*/api/reactions', () => {
+		return HttpResponse.json({
+			reactions: [
+				{id: 1, name: 'thumbsUp', char: '👍'},
+				{id: 2, name: 'thumbsDown', char: '👎'},
+				{id: 3, name: 'fire', char: '🔥'},
+			],
+		});
+	}),
 	http.get('*/api/boards', () => {
 		return HttpResponse.json({
 			boards: [

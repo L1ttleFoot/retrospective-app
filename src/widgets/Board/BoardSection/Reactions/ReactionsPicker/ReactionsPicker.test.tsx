@@ -6,15 +6,21 @@ import {useState} from 'react';
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 
 import {server} from '@/src/mocks/node';
+import {Reaction} from '@/src/shared/types/models';
 import {useToast} from '@/store/useToasts';
 import {render} from '@/utils/testUtils';
 
 import {Message, UserReaction} from '../../BoardSection.types';
 import {ReactionsPicker} from './ReactionsPicker';
-import {reactionList, reactionObj} from './ReactionsPicker.consts';
 
 const MESSAGE_ID = 'msg-1';
 const SECTION_ID = 'sec-1';
+
+const reactionList: Reaction[] = [
+	{name: 'thumbsUp', char: '👍'},
+	{name: 'thumbsDown', char: '👎'},
+	{name: 'fire', char: '🔥'},
+];
 
 let queryClient: QueryClient;
 
@@ -188,14 +194,5 @@ describe('ReactionsPicker', () => {
 			]),
 		);
 		expect(getCachedReactions()).toEqual([]);
-	});
-});
-
-describe('ReactionsPicker.consts', () => {
-	it('reactionObj содержит символ для каждого имени из reactionList', () => {
-		for (const {name, char} of reactionList) {
-			expect(reactionObj[name as keyof typeof reactionObj]).toBe(char);
-		}
-		expect(Object.keys(reactionObj)).toEqual(reactionList.map(({name}) => name));
 	});
 });
